@@ -188,11 +188,11 @@ details p { padding-bottom: 1.1rem; }
   .brand:hover .egg__lid { transform: translate(24px, -60px) rotate(20deg); }
 }
 
-/* Hatching, once, when the home page opens. */
+/* Hatching, when the home page opens at the top. Links to a section skip it. */
 @media (prefers-reduced-motion: no-preference) {
-  .nest ~ .shell { animation: open 1100ms 650ms cubic-bezier(0.3, 1.15, 0.4, 1) backwards; }
-  .nest .win { animation: rise 900ms 800ms var(--out) backwards; }
-  .lid:has(+ .nest) { animation: knock 520ms 120ms linear; }
+  html:not(:has(:target)) .nest ~ .shell { animation: open 1100ms 650ms cubic-bezier(0.3, 1.15, 0.4, 1) backwards; }
+  html:not(:has(:target)) .nest .win { animation: rise 900ms 800ms var(--out) backwards; }
+  html:not(:has(:target)) .lid:has(+ .nest) { animation: knock 520ms 120ms linear; }
   .shards path { transform-box: fill-box; transform-origin: center; animation: fling 800ms 700ms cubic-bezier(0.3, 0.7, 0.5, 1) backwards; }
   .shards .s2, .shards .s4 { animation-delay: 780ms; }
   #demo.on #demo-in:not(.on) .win__egg { animation: wobble 480ms ease-in-out; }
