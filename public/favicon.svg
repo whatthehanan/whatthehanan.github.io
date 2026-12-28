@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<clipPath id="low"><path d="M292 560 L365 500 L438 566 L512 500 L586 566 L659 500 L732 560 C732 706 640 806 512 806 C384 806 292 706 292 560Z"/></clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="186" fill="#17181F"/>
+<g transform="translate(512 512) scale(.92) translate(-522 -481)">
+<g transform="rotate(11 732 520) translate(6 -26)">
+<path d="M292 520 C296 372 392 220 512 220 C632 220 728 372 732 520 L659 460 L586 526 L512 460 L438 526 L365 460Z" fill="#6C9BFF"/>
+</g>
+<g clip-path="url(#low)">
+<rect x="280" y="480" width="464" height="340" fill="#F4F6FB"/>
+<rect x="280" y="480" width="464" height="126" fill="#4F79E3"/>
+<g fill="#A9B8DA">
+<rect x="280" y="698" width="464" height="12"/>
+<rect x="424" y="606" width="12" height="220"/>
+<rect x="588" y="606" width="12" height="220"/>
+</g>
+<rect x="436" y="606" width="152" height="92" fill="#F0B35A"/>
+</g>
+</g>
+</svg>

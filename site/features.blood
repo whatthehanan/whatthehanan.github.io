@@ -1,0 +1,82 @@
+/// The full feature list, limits and questions. The README of the app is the source for these.
+namespace site
+
+pub struct Feature { name: str, what: str }
+pub struct Group { id: str, name: str, rows: Vec<Feature> }
+pub struct Qa { q: str, a: str }
+
+pub fn groups() -> Vec<Group> {
+    [
+        Group { id: "browse", name: "Browse and edit", rows: [
+            Feature { name: "Tables", what: "Page, sort and filter rows. See columns, indexes and the `CREATE` statement." },
+            Feature { name: "Follow foreign keys", what: "⌘-click a value to open the row it points at." },
+            Feature { name: "Staged edits", what: "Changed, new and deleted rows are shown in color until you commit. One transaction applies them all, or none." },
+            Feature { name: "Structure", what: "Add, change, rename and drop columns, and add and drop indexes. You see the SQL before it runs." },
+            Feature { name: "Right-click menus", what: "On rows, columns, tabs and tables, with what you can do there." },
+        ] },
+        Group { id: "sql", name: "Write SQL", rows: [
+            Feature { name: "Editor", what: "Highlighting, formatting, and autocomplete that knows your tables, columns and aliases." },
+            Feature { name: "Run what you want", what: "One statement, a selection or everything. Each statement gets its own result." },
+            Feature { name: "Editable results", what: "Change or delete rows right in a result, when they come from one table and include its primary key." },
+            Feature { name: "Stop", what: "End a slow query with ⌘. without freezing the window." },
+            Feature { name: "Saved queries and history", what: "Keep the ones you reuse, and look back at what you ran." },
+            Feature { name: "Tabs that come back", what: "Open queries are kept when you disconnect or quit." },
+        ] },
+        Group { id: "safety", name: "Stay safe", rows: [
+            Feature { name: "Rehearse", what: "Run an `UPDATE` or `DELETE` in a transaction and see each row before and after. Then commit or discard it." },
+            Feature { name: "Second thoughts", what: "TableHatch asks before a `DROP`, a `TRUNCATE`, or a `DELETE` or `UPDATE` without `WHERE`." },
+            Feature { name: "Read-only connections", what: "A switch for the databases you can't afford to change by accident." },
+        ] },
+        Group { id: "move", name: "Move data", rows: [
+            Feature { name: "Copy rows to another database", what: "Take a row and every row it depends on, for example from staging to your Mac." },
+            Feature { name: "Hide personal data", what: "Columns you tick get made-up values in the copy. Names such as `email` and `phone` are ticked for you." },
+            Feature { name: "Import CSV", what: "Into a table, with columns matched by name, or as a new table. If a row doesn't fit, you get its line number and nothing is kept." },
+            Feature { name: "Run SQL files", what: "Including dumps from `pg_dump`, `mysqldump`, `mariadb-dump` and `sqlite3`. You first see how many statements there are and whether any drop something." },
+            Feature { name: "Copy and export", what: "As CSV, JSON, SQL `INSERT` or Markdown." },
+        ] },
+        Group { id: "ai", name: "Use AI", rows: [
+            Feature { name: "Ask AI", what: "Press ⌘J and ask in plain words, with your own key from OpenAI, OpenCode Zen or a service that works like OpenAI's, including one on your Mac." },
+            Feature { name: "MCP server", what: "Let Claude Code and other AI clients look up tables and run read-only queries." },
+            Feature { name: "Proposals", what: "Where you allow it, AI can propose an `UPDATE` or `DELETE`. Only you can commit it." },
+            Feature { name: "Access per connection", what: "Choose No access, Read or Propose for each database." },
+        ] },
+        Group { id: "connect", name: "Connect", rows: [
+            Feature { name: "Four databases", what: "SQLite, MySQL, MariaDB and PostgreSQL." },
+            Feature { name: "Open a project", what: "Point TableHatch at a folder. It finds SQLite files, and databases in `.env` files, Docker Compose, Rails and WordPress settings." },
+            Feature { name: "Eight at once", what: "Each open connection has its own tabs and color." },
+            Feature { name: "Keychain", what: "Passwords are stored in the macOS Keychain." },
+            Feature { name: "SSH tunnels", what: "Uses the Mac's own `ssh`, so your keys, agent and `~/.ssh/config` work." },
+            Feature { name: "TLS", what: "Encrypts the connection and checks the server's certificate." },
+        ] },
+        Group { id: "mac", name: "Feel at home", rows: [
+            Feature { name: "Native window", what: "No Electron and no web view. The download is under 3 MB." },
+            Feature { name: "Command palette", what: "⌘K finds any table, query or action." },
+            Feature { name: "Keyboard first", what: "⌘↩ runs, ⌥⌘↩ rehearses, ⌘S commits. ⌘/ shows the full list." },
+            Feature { name: "No telemetry", what: "TableHatch connects to the databases you add and, if you set it up, your AI provider. Nothing else." },
+        ] },
+    ]
+}
+
+pub fn limits() -> Vec<str> {
+    [
+        "Connections are only encrypted if you turn on Require TLS or use an SSH tunnel. The TLS code comes from Blood and hasn't been audited.",
+        "Only tables with a primary key can be edited.",
+        "The Structure view doesn't change primary keys, foreign keys or checks, and doesn't make new tables. Write SQL for those.",
+        "A rehearsal keeps its rows locked for others until you answer, for up to 10 minutes.",
+        "Ask AI, project folders and copying rows have been tested with stand-ins, not yet with a real AI key, project or staging database.",
+        "Personal data is found by column name only, so check the ticks before you copy.",
+        "A query shows its first 5,000 rows, and one copy holds up to 500.",
+        "IPv4 only.",
+    ]
+}
+
+pub fn faqs() -> Vec<Qa> {
+    [
+        Qa { q: "Is TableHatch free?", a: "Yes. It is free and open source under the MIT license, and there is no paid version." },
+        Qa { q: "Which databases does it work with?", a: "SQLite, MySQL, MariaDB and PostgreSQL. It is tested against MySQL 8.4, MariaDB 11.7, and PostgreSQL 14, 17 and 18." },
+        Qa { q: "Does it run on an Intel Mac, Windows or Linux?", a: "No. TableHatch needs macOS 15 or later on Apple silicon." },
+        Qa { q: "Why does macOS block it the first time?", a: "Because Apple hasn't notarized it. Open it once, then go to System Settings, then Privacy & Security, and choose Open Anyway." },
+        Qa { q: "Can AI change my database?", a: "Not by itself. If you set a connection to Propose, AI can suggest an `UPDATE` or `DELETE`. You review it, rehearse it and commit it. One exception: a database function that a read query calls can have effects of its own, so give AI a database user with few rights." },
+        Qa { q: "Where are my passwords?", a: "In the macOS Keychain. The text of your queries is kept in a plain file on your Mac, so don't put secrets in a query." },
+    ]
+}

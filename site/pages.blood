@@ -1,0 +1,190 @@
+/// The AI page, one page per database, and the 404 page.
+namespace site
+
+priv struct Part { title: str, body: Vec<str> }
+
+/// A page with a title in the lid and text in the shell.
+priv fn top(title: str, lead: str, mut v: web.View<web.NoMsg>) {
+    v.header { v =>
+        v.class("lid lid--page")
+        nav(mut v)
+        v.div { v =>
+            v.class("wrap hero")
+            v.h1 { v => v.text(title) }
+            v.div { v => v.class("hero__side"); v.p { v => v.text(lead) } }
+        }
+    }
+}
+
+priv fn parts(items: Vec<Part>, mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("parts")
+        for p in items {
+            v.section { v =>
+                v.h2 { v => v.text(p.title) }
+                v.div { v => for b in p.body { para(b, mut v) } }
+            }
+        }
+    }
+}
+
+priv fn db_page(css: str, path: str, name: str, title: str, h1: str, desc: str, lead: str, pic: str, alt: str, items: Vec<Part>) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    top(h1, lead, mut v)
+    v.main_el { v =>
+        v.class("shell shell--page")
+        v.div { v => v.class("wrap"); shot(pic, alt, true, mut v); parts(items, mut v)
+            v.p { v => v.class("more"); v.a(url("/#features")) { v => v.text("See every feature") } }
+        }
+    }
+    install(mut v)
+    footer(mut v)
+    let h = page_head(css, title, desc, path)
+    h.add_json_ld(app_json_ld())
+    h.add_json_ld(crumb_json_ld(name, path))
+    web.Document.from_view(move h, v)
+}
+
+pub fn sqlite_page(css: str) -> web.Document {
+    db_page(css, "/sqlite/", "SQLite",
+        "SQLite client for Mac: open and edit .db files | TableHatch",
+        "A SQLite client for your Mac",
+        "Open a SQLite file on your Mac, edit rows, write SQL and rehearse changes before you commit. Free, native and open source.",
+        "Press ⌘O, pick a file, and look inside. Nothing you edit reaches it until you commit.",
+        "editing", "A SQLite orders table open in TableHatch, with an edited cell and a row marked for deletion",
+        [
+            Part { title: "Find the file for you", body: ["Don't know where your app keeps its database? Press ⇧⌘O and choose the project's folder. TableHatch looks three folders deep for SQLite files and database settings."] },
+            Part { title: "Edit without fear", body: ["Edits, new rows and deletions wait in color until you commit, then go in as one transaction.", "Rehearse an `UPDATE` or `DELETE` to see each row before and after. While a rehearsal waits for your answer, you can't read or change anything else on that SQLite connection."] },
+            Part { title: "Import and export", body: ["Run a dump made with `sqlite3`, or import a CSV file as a new table. Copy or export rows as CSV, JSON, SQL `INSERT` or Markdown."] },
+            Part { title: "Safe for AI to read", body: ["When an AI client reads a SQLite database through TableHatch, the file is opened read-only."] },
+        ])
+}
+
+pub fn mysql_page(css: str) -> web.Document {
+    db_page(css, "/mysql/", "MySQL and MariaDB",
+        "MySQL and MariaDB client for Mac | TableHatch",
+        "A MySQL and MariaDB client for your Mac",
+        "Connect to MySQL or MariaDB from your Mac over TLS or an SSH tunnel, edit tables, and rehearse an UPDATE before you commit it. Free and open source.",
+        "Connect, query and edit, and see which rows an UPDATE changes before anyone else does. Tested against MySQL 8.4 and MariaDB 11.7.",
+        "rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit",
+        [
+            Part { title: "Connect", body: ["Press ⌘N and type the server's details, or press ⇧⌘O to find them in a project's `.env`, Docker Compose, Rails or WordPress settings.", "An SSH tunnel uses the Mac's own `ssh`, so your keys and `~/.ssh/config` work. Require TLS needs TLS 1.3 and a certificate signed by a CA. For a server that made its own certificate, use a tunnel."] },
+            Part { title: "Rehearse a change", body: ["TableHatch runs your `UPDATE` or `DELETE` in a transaction, shows the old and new value of each cell, and waits. Commit keeps it and Discard undoes it. The rows stay locked for others until you answer, for at most 10 minutes.", "Tables without transactions, such as MyISAM, can't be rehearsed."] },
+            Part { title: "Load a dump", body: ["Run files made by `mysqldump` and `mariadb-dump`. First you see how many statements there are, whether any drop something, and whether a failure can be undone. MySQL can't undo everything a dump does.", "Make dumps of binary data with `--hex-blob`."] },
+        ])
+}
+
+pub fn postgresql_page(css: str) -> web.Document {
+    db_page(css, "/postgresql/", "PostgreSQL",
+        "PostgreSQL client for Mac | TableHatch",
+        "A PostgreSQL client for your Mac",
+        "A native Mac client for PostgreSQL. Browse and edit tables, write SQL with autocomplete, and rehearse changes before you commit. Free and open source.",
+        "A small, native window onto Postgres, with no Electron in between. Tested against PostgreSQL 14, 17 and 18.",
+        "query", "A query in TableHatch's SQL editor, with its results below",
+        [
+            Part { title: "Connect", body: ["Press ⌘N and type the server's details, or press ⇧⌘O to find them in a project's `.env`, Docker Compose or Rails settings.", "Require TLS checks the server's certificate against the ones your Mac trusts, or a CA file you choose. An SSH tunnel reaches a server through another one, with your own keys and `~/.ssh/config`."] },
+            Part { title: "Write and edit", body: ["Autocomplete knows your tables, columns and aliases. When a result comes from one table and includes its primary key, you can edit it in place.", "⌘-click a foreign key to open the row it points at."] },
+            Part { title: "Rehearse a change", body: ["TableHatch runs your `UPDATE` or `DELETE` in a transaction, shows each row before and after, and keeps nothing until you commit. The rows stay locked for others until you answer, for at most 10 minutes."] },
+            Part { title: "Load a dump", body: ["Run SQL files, including plain SQL dumps from `pg_dump`. You see how many statements there are and whether any drop something before it starts."] },
+        ])
+}
+
+priv fn row(a: str, b: str, mut v: web.View<web.NoMsg>) {
+    v.tr { v =>
+        v.th { v => v.attr("scope", "row"); v.code { v => v.text(a) } }
+        v.td { v => v.text(b) }
+    }
+}
+
+pub fn ai_page(css: str) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    top("Let AI look. Keep the last word.", "TableHatch is a local MCP server for your databases, and has an assistant of its own. Either one can read, and can propose a change where you allow it. You make it real.", mut v)
+    v.main_el { v =>
+        v.class("shell shell--page")
+        v.div { v =>
+            v.class("wrap")
+            shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", true, mut v)
+            v.div { v =>
+                v.class("parts")
+                v.section { v =>
+                    v.h2 { v => v.text("Connect Claude Code") }
+                    v.div { v =>
+                        v.p { v => v.text("Save a connection in TableHatch first. Then run this, and restart any session that is already open:") }
+                        command(MCP_ADD, mut v)
+                        v.p { v =>
+                            v.text("Any client that can run a local MCP server works. ")
+                            v.a("$REPO/blob/main/docs/mcp.md") { v => v.text("The full guide") }
+                            v.text(" has steps for Claude Desktop and Cursor, which nobody has tried yet.")
+                        }
+                    }
+                }
+                v.section { v =>
+                    v.h2 { v => v.text("What it may do") }
+                    v.div { v =>
+                        para("You choose for each connection. New ones start at Read, so set a database to No access if AI shouldn't see it. What a query returns goes to the AI client.", mut v)
+                        v.table { v =>
+                            v.class("ftable")
+                            v.tbody { v =>
+                                row("No access", "The connection isn't listed and can't be used.", mut v)
+                                row("Read", "Look up tables and run read-only queries.", mut v)
+                                row("Propose", "Also hand you an UPDATE or DELETE to review. Never on a read-only connection.", mut v)
+                            }
+                        }
+                        para("One exception: a database function that a query calls can have effects a read-only transaction doesn't stop. A database user with few rights is the safest choice.", mut v)
+                    }
+                }
+                v.section { v =>
+                    v.h2 { v => v.text("The tools it gets") }
+                    v.div { v =>
+                        v.table { v =>
+                            v.class("ftable")
+                            v.tbody { v =>
+                                row("list_connections", "Which databases it may use. Never your passwords.", mut v)
+                                row("list_tables", "Tables, views and other schemas.", mut v)
+                                row("describe_table", "Columns, keys, indexes and the CREATE statement.", mut v)
+                                row("run_query", "One read-only statement, stopped after 30 seconds.", mut v)
+                                row("propose_change", "Hands you an UPDATE or DELETE with a reason. Changes nothing.", mut v)
+                                row("check_proposal", "Whether you committed or discarded it.", mut v)
+                            }
+                        }
+                    }
+                }
+                v.section { v =>
+                    v.h2 { v => v.text("Or ask inside TableHatch") }
+                    v.div { v =>
+                        para("Press ⌘J and ask in plain words. You see each step it took, and it can hand you a query to run yourself. It uses your own key, kept in your Keychain, from OpenAI, OpenCode Zen or any service with OpenAI's Chat Completions API, including one on your Mac.", mut v)
+                        para("Your question, the database's structure and the rows it reads go to that provider. Your database password and user name don't.", mut v)
+                        para("So far the assistant has been tested with a stand-in provider, not with a real key.", mut v)
+                        shot("ask", "A question answered in TableHatch, with the steps the model took, its answer, and a query to open in a tab", false, mut v)
+                    }
+                }
+            }
+        }
+    }
+    install(mut v)
+    footer(mut v)
+    let h = page_head(css, "MCP server for MySQL, PostgreSQL and SQLite on Mac | TableHatch", "Let Claude Code and other AI clients read your MySQL, PostgreSQL and SQLite databases through a local MCP server. They propose changes, only you commit.", "/ai/")
+    h.add_json_ld(app_json_ld())
+    h.add_json_ld(crumb_json_ld("AI and MCP", "/ai/"))
+    web.Document.from_view(move h, v)
+}
+
+pub fn not_found_page(css: str) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    v.main_el { v =>
+        v.class("lid lost")
+        nav(mut v)
+        v.div { v =>
+            v.class("wrap")
+            egg("lost__egg", mut v)
+            v.h1 { v => v.text("This egg is empty") }
+            v.p { v => v.text("There is no page at this address.") }
+            v.a(url("/")) { v => v.class("btn btn--ink"); v.text("Go to the home page") }
+        }
+    }
+    let h = page_head(css, "Page not found | TableHatch", "There is no page at this address.", "")
+    h.robots = "noindex"
+    let d = web.Document.from_view(move h, v)
+    d.in_sitemap = false
+    d
+}

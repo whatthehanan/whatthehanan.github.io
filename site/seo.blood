@@ -1,0 +1,79 @@
+/// Page heads, structured data and the plain-text files for crawlers.
+namespace site
+
+pub fn url(path: str) -> str { "$BASE$path" }
+pub fn full(path: str) -> str { "$ORIGIN$BASE$path" }
+
+pub fn page_head(css: str, title: str, desc: str, path: str) -> web.Head {
+    let h = web.Head.new(title)
+    h.description = desc.clone()
+    h.canonical = if path.is_empty() { "" } else { full(path) }
+    h.theme_color = "#6C9BFF"
+    h.color_scheme = "light"
+    h.favicon_svg(url("/favicon.svg"))
+    h.apple_touch_icon(url("/apple-touch-icon.png"))
+    h.manifest(url("/site.webmanifest"))
+    h.llms_txt(url("/llms.txt"))
+    h.stylesheet(css)
+    h.og = web.OgMeta {
+        site_name: "TableHatch",
+        image: full("/og.png"),
+        image_type: "image/png",
+        image_width: "1200",
+        image_height: "630",
+        image_alt: "TableHatch, a native database client for the Mac. Nothing hatches until you commit.",
+    }
+    h.twitter = web.TwitterMeta { title: title.clone() }
+    h
+}
+
+pub fn app_json_ld() -> str {
+    let home = full("/")
+    let shot = full("/img/editing-2480.webp")
+    let icon = full("/icon-512.png")
+    r#"{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TableHatch","alternateName":"Vein","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database client","operatingSystem":"macOS 15 or later, Apple silicon","description":"A small, native database client for the Mac. Works with SQLite, MySQL, MariaDB and PostgreSQL.","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/whatthehanan/tablehatch/releases/latest","sameAs":"https://github.com/whatthehanan/tablehatch","url":"@HOME","screenshot":"@SHOT","image":"@ICON"}"#
+        .replace("@HOME", home).replace("@SHOT", shot).replace("@ICON", icon)
+}
+
+pub fn crumb_json_ld(name: str, path: str) -> str {
+    r#"{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TableHatch","item":"@HOME"},{"@type":"ListItem","position":2,"name":"@NAME","item":"@URL"}]}"#
+        .replace("@HOME", full("/")).replace("@NAME", name).replace("@URL", full(path))
+}
+
+pub fn faq_json_ld(items: Vec<Qa>) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str(r#"{"@context":"https://schema.org","@type":"FAQPage","mainEntity":["#)
+    for i in 0..items.len() {
+        if i > 0 { out.push_str(",") }
+        out.push_str(r#"{"@type":"Question","name":"#)
+        std.json.push_str(mut out, items[i].q.replace("`", ""))
+        out.push_str(r#","acceptedAnswer":{"@type":"Answer","text":"#)
+        std.json.push_str(mut out, items[i].a.replace("`", ""))
+        out.push_str("}}")
+    }
+    out.push_str("]}")
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn manifest() -> str {
+    r##"{"name":"TableHatch","short_name":"TableHatch","start_url":"@/","display":"browser","background_color":"#F4F6FB","theme_color":"#6C9BFF","icons":[{"src":"@/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"@/favicon.svg","sizes":"any","type":"image/svg+xml"}]}"##
+        .replace("@", BASE)
+}
+
+/// A plain summary for AI tools, built from the same feature list as the home page.
+pub fn llms_txt() -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# TableHatch\n\n> A small, native database client for the Mac. Works with SQLite, MySQL, MariaDB and PostgreSQL. Free and open source (MIT), written in Blood.\n\n")
+    out.push_str("Needs macOS 15 or later on Apple silicon. Not notarized by Apple: open it once, then choose Open Anyway in System Settings, Privacy & Security.\n\n")
+    out.push_str("Install: `$BREW`\n\n## Pages\n\n")
+    out.push_str("- [Overview](${full("/")})\n- [AI and MCP](${full("/ai/")})\n- [SQLite](${full("/sqlite/")})\n- [MySQL and MariaDB](${full("/mysql/")})\n- [PostgreSQL](${full("/postgresql/")})\n- [Source code]($REPO)\n")
+    let gs = groups()
+    for g in gs {
+        out.push_str("\n## ${g.name}\n\n")
+        for f in g.rows { out.push_str("- ${f.name}: ${f.what}\n") }
+    }
+    out.push_str("\n## Limits\n\n")
+    let ls = limits()
+    for l in ls { out.push_str("- $l\n") }
+    std.text.from_utf8_lossy(out.view_of())
+}

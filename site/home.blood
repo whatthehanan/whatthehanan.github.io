@@ -1,0 +1,126 @@
+namespace site
+
+priv fn feature_table(mut v: web.View<web.NoMsg>) {
+    v.section { v =>
+        v.class("wrap features")
+        v.id("features")
+        v.h2 { v => v.text("Everything TableHatch does") }
+        v.table { v =>
+            v.class("ftable")
+            v.thead { v => v.tr { v =>
+                v.th { v => v.attr("scope", "col"); v.text("feature") }
+                v.th { v => v.attr("scope", "col"); v.text("what it does") }
+            } }
+            let gs = groups()
+            for g in gs {
+                v.tbody { v =>
+                    v.id("f-${g.id}")
+                    v.tr { v =>
+                        v.class("ftable__group")
+                        v.th { v => v.attr("colspan", "2"); v.attr("scope", "rowgroup"); v.text(g.name) }
+                    }
+                    for f in g.rows {
+                        v.tr { v =>
+                            v.th { v => v.attr("scope", "row"); v.text(f.name) }
+                            v.td { v => rich(f.what, mut v) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+pub fn questions(items: Vec<Qa>, mut v: web.View<web.NoMsg>) {
+    for i in items {
+        v.details { v =>
+            v.summary { v => rich(i.q, mut v) }
+            para(i.a, mut v)
+        }
+    }
+}
+
+pub fn home_page(css: str) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    v.header { v =>
+        v.class("lid")
+        nav(mut v)
+        v.div { v =>
+            v.class("wrap hero")
+            v.h1 { v => v.text("Nothing hatches until you commit") }
+            v.div { v =>
+                v.class("hero__side")
+                v.p { v => v.text("TableHatch is a small, native database client for the Mac. Browse, edit and query SQLite, MySQL, MariaDB and PostgreSQL, and see what a change does before you keep it.") }
+                v.div { v =>
+                    v.class("hero__go")
+                    v.a(DOWNLOAD) { v => v.class("btn btn--ink"); v.text("Download for Mac") }
+                    v.a(url("/#install")) { v => v.text("Install with Homebrew") }
+                }
+            }
+        }
+    }
+    demo(mut v)
+    v.main_el { v =>
+        v.class("shell")
+        v.section { v =>
+            v.class("wrap story")
+            v.div { v =>
+                v.class("story__text")
+                v.h2 { v => v.text("Edit freely. It's still in the shell.") }
+                v.p { v => v.text("Click a cell and type. Changed cells turn yellow and deleted rows turn red, but your database stays as it was. Commit applies all of it in one transaction, so if one change fails, none are kept.") }
+            }
+            shot("editing", "The orders table in TableHatch, with one edited cell and one row marked for deletion, waiting to be committed", false, mut v)
+        }
+        v.section { v =>
+            v.class("wrap pair")
+            v.div { v =>
+                shot("copy", "Three rows about to be copied to a local database, with names, email and phone ticked to be hidden", false, mut v)
+                v.h2 { v => v.text("Take a row home, with its family") }
+                v.p { v => v.text("Copy an order from staging to your Mac, and the customer and product it points to come along. Tick the columns with personal data and they arrive with made-up values.") }
+            }
+            v.div { v =>
+                shot("query", "A query in TableHatch's SQL editor, with its results below", false, mut v)
+                v.h2 { v => v.text("Write SQL that knows your tables") }
+                v.p { v => v.text("Autocomplete suggests your tables, columns and aliases. Run one statement or all of them, stop a slow one, and edit rows right in the result.") }
+            }
+        }
+        v.section { v =>
+            v.class("dark")
+            v.div { v =>
+                v.class("wrap story")
+                v.div { v =>
+                    v.class("story__text")
+                    v.h2 { v => v.text("AI can lay the egg. You decide if it hatches.") }
+                    v.div { v =>
+                        v.p { v => v.text("Ask about your data in plain words, or connect Claude Code and other AI clients. They can read, and where you allow it, propose a change. You rehearse it, and only you can commit it.") }
+                        v.p { v => v.a(url("/ai/")) { v => v.text("How AI works in TableHatch") } }
+                    }
+                }
+                shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", false, mut v)
+            }
+        }
+        feature_table(mut v)
+        v.section { v =>
+            v.class("wrap split")
+            v.div { v =>
+                v.h2 { v => v.text("Still a hatchling") }
+                v.p { v => v.text("TableHatch is young, and so is the language it's written in. Keep backups, and know these limits.") }
+                v.ul { v =>
+                    v.class("limits")
+                    let ls = limits()
+                    for l in ls { v.li { v => v.text(l) } }
+                }
+            }
+            v.div { v =>
+                v.h2 { v => v.text("Questions") }
+                questions(faqs(), mut v)
+            }
+        }
+    }
+    install(mut v)
+    footer(mut v)
+    let h = page_head(css, "TableHatch: a native database client for Mac", "Free, open source Mac database client for SQLite, MySQL, MariaDB and PostgreSQL. Rehearse an UPDATE, see every row it changes, then commit.", "/")
+    h.add_json_ld(app_json_ld())
+    h.add_json_ld(faq_json_ld(faqs()))
+    web.Document.from_view(move h, v)
+}

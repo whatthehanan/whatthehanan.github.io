@@ -1,0 +1,42 @@
+/// Builds the site into `dist/tablehatch-site/`, so that a local preview of `dist/` has the same
+/// paths as GitHub Pages. To move to a domain of its own, change `ORIGIN` and `BASE`.
+namespace site
+
+pub const ORIGIN: str = "https://whatthehanan.github.io"
+pub const BASE: str = "/tablehatch-site"
+
+priv fn build() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
+    let site = web_build.Site.new("dist/tablehatch-site")
+    site.origin = ORIGIN
+    site.base_path = BASE
+    site.public_dir = "public"
+    site.runtime_file = "vendor/blood-web/js/blood-dom.min.js"
+    site.emit_cf_headers = false
+    site.emit_manifest = false
+
+    let css = site.add_asset("styles.css", "site/styles.css")?
+    site.add_page("/", home_page(css))
+    site.add_page("/ai/", ai_page(css))
+    site.add_page("/sqlite/", sqlite_page(css))
+    site.add_page("/mysql/", mysql_page(css))
+    site.add_page("/postgresql/", postgresql_page(css))
+    site.add_page("/404.html", not_found_page(css))
+    site.add_raw("llms.txt", llms_txt())
+    site.add_raw("site.webmanifest", manifest())
+
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+    ()
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let ok = try { build()?; true } catch {
+            e => {
+                std.sys.Stdio.eprintln("site build failed: $e")
+                false
+            }
+        }
+        if ok { 0u8 } else { 1u8 }
+    }
+}

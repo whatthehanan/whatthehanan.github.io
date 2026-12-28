@@ -1,0 +1,5 @@
+Workspace {
+    toolchain: "0.0.25"
+    members: ["site", "vendor/blood-web/pkg/web", "vendor/blood-web/pkg/web_build"]
+    default: ["site"]
+}

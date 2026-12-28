@@ -1,0 +1,124 @@
+/// The rehearsal on the home page. Two framework class toggles hold its state:
+/// `on` at #demo means rehearsed, and `on` at #demo-in as well means committed. CSS does the rest.
+namespace site
+
+priv struct Order { id: str, total: str, date: str }
+
+priv fn orders() -> Vec<Order> {
+    [
+        Order { id: "2", total: "14.70", date: "2026-11-03" },
+        Order { id: "22", total: "161.70", date: "2026-11-23" },
+        Order { id: "42", total: "308.70", date: "2026-11-15" },
+        Order { id: "62", total: "455.70", date: "2026-11-07" },
+    ]
+}
+
+priv fn tok(cls: str, s: str, mut v: web.View<web.NoMsg>) { v.span { v => v.class(cls); v.text(s) } }
+
+/// A cell that shows the old value, then old → new, then the new value.
+priv fn changing(old: str, new: str, cls: str, mut v: web.View<web.NoMsg>) {
+    v.td { v =>
+        v.class("chg $cls")
+        v.span { v => v.class("chg__old"); v.text(old) }
+        v.span { v => v.class("chg__arrow"); v.text(" → ") }
+        v.span { v => v.class("chg__new"); v.text(new) }
+    }
+}
+
+pub fn demo(mut v: web.View<web.NoMsg>) {
+    v.section { v =>
+        v.class("nest")
+        v.aria_label("Try a rehearsal")
+        v.svg("0 0 1200 90") { v =>
+            v.class("shards")
+            v.aria_hidden()
+            v.svg_path_with("M70 60 l34 -26 l16 30z") { v => v.class("s1") }
+            v.svg_path_with("M150 74 l18 -20 l22 14 l-12 14z") { v => v.class("s2") }
+            v.svg_path_with("M1050 70 l30 -30 l22 26 l-20 14z") { v => v.class("s3") }
+            v.svg_path_with("M1132 78 l14 -22 l20 22z") { v => v.class("s4") }
+            v.svg_path_with("M20 80 l12 -18 l16 18z") { v => v.class("s5") }
+        }
+        v.div { v =>
+            v.class("win")
+            v.id("demo")
+            v.div { v =>
+                v.id("demo-in")
+                v.div { v =>
+                    v.class("win__tabs")
+                    v.span { v => v.class("win__tab"); v.text("Query 1"); v.span { v => v.class("win__dot"); v.aria_hidden() } }
+                    v.span { v => v.class("win__conn"); v.text("Shop, SQLite") }
+                }
+                v.div { v =>
+                    v.class("win__sql")
+                    v.pre { v =>
+                        v.code { v =>
+                            tok("k", "UPDATE", mut v); v.text(" orders\n")
+                            tok("k", "SET", mut v); v.text(" status = "); tok("s", "'refunded'", mut v); v.text(", total = "); tok("n", "0", mut v); v.text("\n")
+                            tok("k", "WHERE", mut v); v.text(" customer_id = "); tok("n", "3", mut v); v.text(";")
+                        }
+                    }
+                    egg("win__egg", mut v)
+                }
+                v.div { v =>
+                    v.class("bar")
+                    v.div { v =>
+                        v.class("bar__state on-idle")
+                        v.p { v => v.text("Nothing has run yet.") }
+                        v.button { v =>
+                            v.type_attr("button"); v.class("btn btn--go")
+                            v.client_toggle_class("#demo", "on")
+                            v.text("Rehearse")
+                        }
+                    }
+                    v.div { v =>
+                        v.class("bar__state on-rehearsed")
+                        v.p { v => v.text("4 rows changed in orders, not committed yet") }
+                        v.button { v =>
+                            v.type_attr("button"); v.class("btn")
+                            v.client_toggle_class("#demo", "on")
+                            v.text("Discard")
+                        }
+                        v.button { v =>
+                            v.type_attr("button"); v.class("btn btn--go")
+                            v.client_toggle_class("#demo-in", "on")
+                            v.text("Commit")
+                        }
+                    }
+                    v.div { v =>
+                        v.class("bar__state on-committed")
+                        v.p { v => v.text("Hatched. 4 rows committed.") }
+                        v.button { v =>
+                            v.type_attr("button"); v.class("btn")
+                            v.client_toggle_class("#demo, #demo-in", "on")
+                            v.text("Start over")
+                        }
+                    }
+                }
+                v.div { v =>
+                    v.class("win__grid")
+                    v.table { v =>
+                        v.thead { v => v.tr { v =>
+                            v.th { v => v.class("num"); v.text("id") }
+                            v.th { v => v.class("num opt"); v.text("customer_id") }
+                            v.th { v => v.text("status") }
+                            v.th { v => v.class("num"); v.text("total") }
+                            v.th { v => v.class("opt"); v.text("placed_at") }
+                        } }
+                        v.tbody { v =>
+                            let os = orders()
+                            for o in os {
+                                v.tr { v =>
+                                    v.td { v => v.class("num"); v.text(o.id) }
+                                    v.td { v => v.class("num opt"); v.text("3") }
+                                    changing("pending", "refunded", "", mut v)
+                                    changing(o.total, "0", "num", mut v)
+                                    v.td { v => v.class("opt"); v.text(o.date) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

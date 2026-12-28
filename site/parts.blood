@@ -1,0 +1,136 @@
+/// Pieces shared by every page.
+namespace site
+
+pub const REPO: str = "https://github.com/whatthehanan/tablehatch"
+pub const DOWNLOAD: str = "https://github.com/whatthehanan/tablehatch/releases/latest"
+pub const BREW: str = "brew install --cask whatthehanan/tap/tablehatch"
+pub const MCP_ADD: str = "claude mcp add --scope user tablehatch -- /Applications/TableHatch.app/Contents/MacOS/tablehatch mcp"
+
+/// Writes text in which `backticks` mark code.
+pub fn rich(s: str, mut v: web.View<web.NoMsg>) {
+    let parts = s.split("`")
+    for i in 0..parts.len() {
+        if i % 2 == 1 { v.code { v => v.text(parts[i]) } } else if !parts[i].is_empty() { v.text(parts[i]) }
+    }
+}
+
+pub fn para(s: str, mut v: web.View<web.NoMsg>) { v.p { v => rich(s, mut v) } }
+
+/// The egg from the app's icon. CSS moves `.egg__lid` to open and close it.
+pub fn egg(cls: str, mut v: web.View<web.NoMsg>) {
+    v.svg("262 170 500 650") { v =>
+        v.class("egg $cls")
+        v.aria_hidden()
+        v.svg_g { v =>
+            v.class("egg__body")
+            v.svg_path_with("M292 560 L365 500 L438 566 L512 500 L586 566 L659 500 L732 560 C732 706 640 806 512 806 C384 806 292 706 292 560Z") { v => v.attr("fill", "#F4F6FB") }
+            v.svg_path_with("M292 560 L365 500 L438 566 L512 500 L586 566 L659 500 L732 560 Q732 584 728 606 L296 606 Q292 584 292 560Z") { v => v.attr("fill", "#4F79E3") }
+            v.svg_path_with("M329 698 H695 M430 606 V791 M594 606 V791") { v => v.attr("stroke", "#A9B8DA"); v.attr("stroke-width", "12"); v.attr("fill", "none") }
+            v.svg_rect { v =>
+                v.class("egg__cell")
+                v.attr("x", "436"); v.attr("y", "606"); v.attr("width", "152"); v.attr("height", "86"); v.attr("fill", "#F0B35A")
+            }
+        }
+        v.svg_g { v =>
+            v.class("egg__lid")
+            v.svg_path_with("M292 520 C296 372 392 220 512 220 C632 220 728 372 732 520 L659 460 L586 526 L512 460 L438 526 L365 460Z") { v => v.attr("fill", "#6C9BFF") }
+        }
+    }
+}
+
+pub fn nav(mut v: web.View<web.NoMsg>) {
+    v.nav { v =>
+        v.class("nav wrap")
+        v.aria_label("Main")
+        v.a(url("/")) { v =>
+            v.class("brand")
+            egg("brand__egg", mut v)
+            v.text("TableHatch")
+        }
+        v.div { v =>
+            v.class("nav__links")
+            v.a(url("/#features")) { v => v.text("Features") }
+            v.a(url("/ai/")) { v => v.text("AI") }
+            v.a(REPO) { v => v.text("GitHub") }
+            v.a(url("/#install")) { v => v.class("nav__get"); v.text("Install") }
+        }
+    }
+}
+
+pub fn command(cmd: str, mut v: web.View<web.NoMsg>) {
+    v.div { v =>
+        v.class("cmd")
+        v.code { v => v.text(cmd) }
+        v.button { v =>
+            v.type_attr("button")
+            v.aria_label("Copy command")
+            v.client_copy(cmd, "Copied")
+            v.text("Copy")
+        }
+    }
+}
+
+pub fn shot(name: str, alt: str, eager: bool, mut v: web.View<web.NoMsg>) {
+    v.img(url("/img/$name-1240.webp"), alt) { v =>
+        v.class("shot")
+        v.attr("srcset", "${url("/img/$name-1240.webp")} 1240w, ${url("/img/$name-2480.webp")} 2480w")
+        v.attr("sizes", "(min-width: 1180px) 1120px, 94vw")
+        v.width_attr("1240")
+        v.height_attr("780")
+        if !eager { v.attr("loading", "lazy") }
+        v.attr("decoding", "async")
+    }
+}
+
+pub fn install(mut v: web.View<web.NoMsg>) {
+    v.section { v =>
+        v.class("install crack-top")
+        v.id("install")
+        v.div { v =>
+            v.class("wrap install__in")
+            v.div { v =>
+                v.h2 { v => v.text("Crack it open") }
+                v.p { v => v.text("Free and open source. You need macOS 15 or later on Apple silicon.") }
+                command(BREW, mut v)
+                v.p { v =>
+                    v.text("Or ")
+                    v.a(DOWNLOAD) { v => v.text("download the zip") }
+                    v.text(" and move TableHatch to your Applications folder.")
+                }
+            }
+            v.div { v =>
+                v.class("install__first")
+                v.h3 { v => v.text("The first time you open it") }
+                v.p { v => v.text("macOS blocks TableHatch at first, because Apple hasn't notarized it.") }
+                v.ol { v =>
+                    v.li { v => v.text("Open TableHatch once, and close the warning.") }
+                    v.li { v => v.text("Go to System Settings, then Privacy & Security.") }
+                    v.li { v => v.text("Choose Open Anyway.") }
+                }
+            }
+        }
+    }
+}
+
+pub fn footer(mut v: web.View<web.NoMsg>) {
+    v.footer { v =>
+        v.class("foot")
+        v.div { v =>
+            v.class("wrap foot__in")
+            v.p { v =>
+                v.text("TableHatch is MIT licensed. The app and this site are both written in ")
+                v.a("https://blood-lang.org") { v => v.text("Blood") }
+                v.text(". It was called Vein until version 0.4.0.")
+            }
+            v.nav { v =>
+                v.aria_label("Footer")
+                v.a(url("/sqlite/")) { v => v.text("SQLite") }
+                v.a(url("/mysql/")) { v => v.text("MySQL and MariaDB") }
+                v.a(url("/postgresql/")) { v => v.text("PostgreSQL") }
+                v.a(url("/ai/")) { v => v.text("AI and MCP") }
+                v.a("$REPO/releases") { v => v.text("Releases") }
+                v.a("$REPO/issues") { v => v.text("Report a problem") }
+            }
+        }
+    }
+}
