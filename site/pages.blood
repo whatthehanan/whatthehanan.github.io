@@ -33,7 +33,7 @@ priv fn db_page(css: str, path: str, name: str, title: str, h1: str, desc: str, 
     top(h1, lead, mut v)
     v.main_el { v =>
         v.class("shell shell--page")
-        v.div { v => v.class("wrap"); shot(pic, alt, true, mut v); parts(items, mut v)
+        v.div { v => v.class("wrap"); shot(pic, alt, true, false, mut v); parts(items, mut v)
             v.p { v => v.class("more"); v.a(url("/#features")) { v => v.text("See every feature") } }
         }
     }
@@ -103,7 +103,7 @@ pub fn ai_page(css: str) -> web.Document {
         v.class("shell shell--page")
         v.div { v =>
             v.class("wrap")
-            shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", true, mut v)
+            shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", true, false, mut v)
             v.div { v =>
                 v.class("parts")
                 v.section { v =>
@@ -155,7 +155,7 @@ pub fn ai_page(css: str) -> web.Document {
                         para("Press ⌘J and ask in plain words. You see each step it took, and it can hand you a query to run yourself. It uses your own key, kept in your Keychain, from OpenAI, OpenCode Zen or any service with OpenAI's Chat Completions API, including one on your Mac.", mut v)
                         para("Your question, the database's structure and the rows it reads go to that provider. Your database password and user name don't.", mut v)
                         para("So far the assistant has been tested with a stand-in provider, not with a real key.", mut v)
-                        shot("ask", "A question answered in TableHatch, with the steps the model took, its answer, and a query to open in a tab", false, mut v)
+                        shot("ask", "A question answered in TableHatch, with the steps the model took, its answer, and a query to open in a tab", false, true, mut v)
                     }
                 }
             }

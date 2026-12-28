@@ -70,11 +70,12 @@ pub fn command(cmd: str, mut v: web.View<web.NoMsg>) {
     }
 }
 
-pub fn shot(name: str, alt: str, eager: bool, mut v: web.View<web.NoMsg>) {
+/// `half` marks an image that fills only part of the page width on large screens.
+pub fn shot(name: str, alt: str, eager: bool, half: bool, mut v: web.View<web.NoMsg>) {
     v.img(url("/img/$name-1240.webp"), alt) { v =>
         v.class("shot")
         v.attr("srcset", "${url("/img/$name-1240.webp")} 1240w, ${url("/img/$name-2480.webp")} 2480w")
-        v.attr("sizes", "(min-width: 1180px) 1120px, 94vw")
+        v.attr("sizes", if half { "(min-width: 1180px) 700px, (min-width: 820px) 60vw, 94vw" } else { "(min-width: 1180px) 1120px, 94vw" })
         v.width_attr("1240")
         v.height_attr("780")
         if !eager { v.attr("loading", "lazy") }

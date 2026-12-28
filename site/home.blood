@@ -69,17 +69,17 @@ pub fn home_page(css: str) -> web.Document {
                 v.h2 { v => v.text("Edit freely. It's still in the shell.") }
                 v.p { v => v.text("Click a cell and type. Changed cells turn yellow and deleted rows turn red, but your database stays as it was. Commit applies all of it in one transaction, so if one change fails, none are kept.") }
             }
-            shot("editing", "The orders table in TableHatch, with one edited cell and one row marked for deletion, waiting to be committed", false, mut v)
+            shot("editing", "The orders table in TableHatch, with one edited cell and one row marked for deletion, waiting to be committed", false, false, mut v)
         }
         v.section { v =>
             v.class("wrap pair")
             v.div { v =>
-                shot("copy", "Three rows about to be copied to a local database, with names, email and phone ticked to be hidden", false, mut v)
+                shot("copy", "Three rows about to be copied to a local database, with names, email and phone ticked to be hidden", false, true, mut v)
                 v.h2 { v => v.text("Take a row home, with its family") }
                 v.p { v => v.text("Copy an order from staging to your Mac, and the customer and product it points to come along. Tick the columns with personal data and they arrive with made-up values.") }
             }
             v.div { v =>
-                shot("query", "A query in TableHatch's SQL editor, with its results below", false, mut v)
+                shot("query", "A query in TableHatch's SQL editor, with its results below", false, true, mut v)
                 v.h2 { v => v.text("Write SQL that knows your tables") }
                 v.p { v => v.text("Autocomplete suggests your tables, columns and aliases. Run one statement or all of them, stop a slow one, and edit rows right in the result.") }
             }
@@ -96,7 +96,7 @@ pub fn home_page(css: str) -> web.Document {
                         v.p { v => v.a(url("/ai/")) { v => v.text("How AI works in TableHatch") } }
                     }
                 }
-                shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", false, mut v)
+                shot("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below", false, false, mut v)
             }
         }
         feature_table(mut v)

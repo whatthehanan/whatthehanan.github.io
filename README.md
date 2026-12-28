@@ -30,6 +30,7 @@ A push to `main` builds and publishes the site with GitHub Actions.
 | `site/seo.blood` | Titles, sharing tags and structured data |
 | `site/styles.css` | All styles |
 | `public/` | Files copied as they are: icons, screenshots, `og.png` |
+| `public/cd7d…f9.txt` | Key for [IndexNow](https://www.indexnow.org), which tells Bing and others about changed pages. Keep it |
 | `og/og.html` | Source of `og.png`. Open it at 1200 × 630 and take a screenshot |
 | `vendor/blood-web/` | A copy of the framework, see [VENDORED.md](vendor/blood-web/VENDORED.md) |
 
