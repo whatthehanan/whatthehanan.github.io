@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the site into dist/tablehatch-site/.
+# Builds the site into dist/.
 set -eu
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.blood/bin:$PATH"

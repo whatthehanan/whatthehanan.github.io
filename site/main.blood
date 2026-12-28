@@ -1,18 +1,22 @@
-/// Builds the site into `dist/tablehatch-site/`, so that a local preview of `dist/` has the same
-/// paths as GitHub Pages. To move to a domain of its own, change `ORIGIN` and `BASE`.
+/// Builds the whole of https://whatthehanan.github.io into `dist/`: the site in `tablehatch/`, and
+/// around it the files that only work at the root of the host.
+/// To move to a domain of its own, change `ORIGIN` and `BASE`.
 namespace site
 
 pub const ORIGIN: str = "https://whatthehanan.github.io"
-pub const BASE: str = "/tablehatch-site"
+pub const BASE: str = "/tablehatch"
+/// Where the site was first published. Its pages forward to `BASE`.
+const OLD: str = "tablehatch-site"
 
 priv fn build() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError } {
-    let site = web_build.Site.new("dist/tablehatch-site")
+    let site = web_build.Site.new("dist$BASE")
     site.origin = ORIGIN
     site.base_path = BASE
     site.public_dir = "public"
     site.runtime_file = "vendor/blood-web/js/blood-dom.min.js"
     site.emit_cf_headers = false
     site.emit_manifest = false
+    site.emit_robots = false
 
     let css = site.add_asset("styles.css", "site/styles.css")?
     site.add_page("/", home_page(css))
@@ -20,12 +24,24 @@ priv fn build() -> () needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErro
     site.add_page("/sqlite/", sqlite_page(css))
     site.add_page("/mysql/", mysql_page(css))
     site.add_page("/postgresql/", postgresql_page(css))
-    site.add_page("/404.html", not_found_page(css))
     site.add_raw("llms.txt", llms_txt())
     site.add_raw("site.webmanifest", manifest())
 
     let rep = site.build()?
     std.sys.Stdio.write_out(rep.format_table())?
+
+    let host = web_build.Site.new("dist")
+    host.emit_sitemap = false
+    host.emit_robots = false
+    host.emit_cf_headers = false
+    host.emit_manifest = false
+    host.add_page("/404.html", not_found_page(css))
+    host.add_raw("robots.txt", "User-agent: *\nAllow: /\nSitemap: ${full("/sitemap.xml")}\n")
+    host.add_raw("index.html", forward("/"))
+    for path in ["/", "/ai/", "/sqlite/", "/mysql/", "/postgresql/"] {
+        host.add_raw("$OLD${path}index.html", forward(path))
+    }
+    let _ = host.build()?
     ()
 }
 

@@ -77,3 +77,9 @@ pub fn llms_txt() -> str {
     for l in ls { out.push_str("- $l\n") }
     std.text.from_utf8_lossy(out.view_of())
 }
+
+/// A page that sends visitors and search engines to `path` on this site.
+pub fn forward(path: str) -> str {
+    let to = full(path)
+    "<!doctype html>\n<html lang=\"en\">\n<meta charset=\"utf-8\">\n<title>TableHatch</title>\n<link rel=\"canonical\" href=\"$to\">\n<meta http-equiv=\"refresh\" content=\"0; url=$to\">\n<p>TableHatch is at <a href=\"$to\">$to</a>.</p>\n"
+}
