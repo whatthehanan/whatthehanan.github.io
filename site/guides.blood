@@ -1,0 +1,371 @@
+/// The guides, the comparisons, and the page that lists them.
+/// Facts about other apps come from their own sites. Check them again when you change `CHECKED`.
+namespace site
+
+const CHECKED: str = "28 December 2026"
+
+/// Text can hold `code` and [links](/path/).
+priv enum Block {
+    P(str),
+    Cmd(str),
+    Code(str),
+    Steps(Vec<str>),
+    List(Vec<str>),
+    Pic(str, str),
+    Versus(str, Vec<Fact>),
+}
+priv struct Fact { what: str, ours: str, theirs: str }
+priv struct Bit { title: str, body: Vec<Block> }
+pub struct Page { path: str, name: str, about: str }
+
+/// Every guide and comparison, in the order they are listed.
+pub fn guide_pages() -> Vec<Page> {
+    [
+        Page { path: "/guides/open-sqlite-file-mac/", name: "Open a SQLite file on a Mac", about: "In Terminal with what your Mac already has, or in an app. Also where apps and frameworks keep theirs." },
+        Page { path: "/guides/mysql-docker-mac/", name: "Connect to MySQL in Docker from a Mac", about: "A Compose file that works, the details to type, and what each common error means." },
+        Page { path: "/guides/preview-sql-update/", name: "See what an UPDATE changes before you commit", about: "Three ways to look first, in MySQL, PostgreSQL and SQLite." },
+        Page { path: "/guides/claude-code-database/", name: "Connect Claude Code to a database", about: "Give it a local MCP server and a user that can only read." },
+        Page { path: "/tableplus-alternative/", name: "TablePlus alternative", about: "What TableHatch does for free, and when TablePlus is worth its price." },
+        Page { path: "/sequel-ace-alternative/", name: "Sequel Ace alternative", about: "For when you also need PostgreSQL or SQLite." },
+    ]
+}
+
+/// Writes text with `code` and [links](/path/).
+priv fn prose(s: str, mut v: web.View<web.NoMsg>) {
+    let bits = s.split("[")
+    for i in 0..bits.len() {
+        if i == 0 { rich(bits[i], mut v); continue }
+        let halves = bits[i].split("](")
+        if halves.len() != 2 { rich("[${bits[i]}", mut v); continue }
+        let ends = halves[1].split(")")
+        let to = ends[0].clone()
+        v.a(if to.starts_with("/") { url(to) } else { to }) { v => rich(halves[0], mut v) }
+        let rest: Vec<str> = []
+        for k in 1..ends.len() { rest.push(ends[k].clone()) }
+        rich(std.text.join(rest, ")"), mut v)
+    }
+}
+
+priv fn block(b: Block, mut v: web.View<web.NoMsg>) {
+    match b {
+        .P(s) => v.p { v => prose(s, mut v) }
+        .Cmd(s) => command(s, mut v)
+        .Code(s) => v.pre { v => v.class("code"); v.attr("tabindex", "0"); v.code { v => v.text(s) } }
+        .Steps(items) => v.ol { v => v.class("steps"); for i in items { v.li { v => prose(i, mut v) } } }
+        .List(items) => v.ul { v => v.class("limits"); for i in items { v.li { v => prose(i, mut v) } } }
+        .Pic(name, alt) => shot(name, alt, false, true, mut v)
+        .Versus(them, facts) => v.table { v =>
+            v.class("versus")
+            v.thead { v => v.tr { v =>
+                v.td { v => v.text("") }
+                v.th { v => v.attr("scope", "col"); v.text("TableHatch") }
+                v.th { v => v.attr("scope", "col"); v.text(them) }
+            } }
+            v.tbody { v => for f in facts { v.tr { v =>
+                v.th { v => v.attr("scope", "row"); v.text(f.what) }
+                v.td { v => prose(f.ours, mut v) }
+                v.td { v => prose(f.theirs, mut v) }
+            } } }
+        }
+    }
+}
+
+priv fn article(css: str, path: str, title: str, desc: str, h1: str, lead: str, bits: Vec<Bit>) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    top(h1, lead, mut v)
+    let name = ""
+    v.main_el { v =>
+        v.class("shell shell--page shell--guide")
+        v.div { v =>
+            v.class("wrap")
+            v.div { v =>
+                v.class("parts")
+                for b in bits {
+                    v.section { v =>
+                        v.h2 { v => v.text(b.title) }
+                        v.div { v => for x in b.body { block(x, mut v) } }
+                    }
+                }
+                v.section { v =>
+                    v.h2 { v => v.text("More guides") }
+                    v.div { v => v.ul { v =>
+                        v.class("limits")
+                        let all = guide_pages()
+                        for g in all { if g.path != path { v.li { v => v.a(url(g.path)) { v => v.text(g.name) } } } }
+                    } }
+                }
+            }
+        }
+    }
+    install(mut v)
+    footer(mut v)
+    let all = guide_pages()
+    for g in all { if g.path == path { name = g.name.clone() } }
+    let h = page_head(css, title, desc, path)
+    h.add_json_ld(crumb_json_ld(name, path))
+    web.Document.from_view(move h, v)
+}
+
+pub fn guides_page(css: str) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    top("Guides", "Short, tested answers for working with databases on a Mac. Most of them work without TableHatch too.", mut v)
+    v.main_el { v =>
+        v.class("shell shell--page shell--guide")
+        v.div { v =>
+            v.class("wrap")
+            v.ul { v =>
+                v.class("glist")
+                let all = guide_pages()
+                for g in all { v.li { v =>
+                    v.h2 { v => v.a(url(g.path)) { v => v.text(g.name) } }
+                    v.p { v => v.text(g.about) }
+                } }
+            }
+        }
+    }
+    install(mut v)
+    footer(mut v)
+    let h = page_head(css, "Database guides for Mac: SQLite, MySQL, PostgreSQL | TableHatch", "Open a SQLite file, connect to MySQL in Docker, preview an UPDATE before you commit it, and connect Claude Code to a database on your Mac.", "/guides/")
+    h.add_json_ld(crumb_json_ld("Guides", "/guides/"))
+    web.Document.from_view(move h, v)
+}
+
+pub fn sqlite_guide(css: str) -> web.Document {
+    article(css, "/guides/open-sqlite-file-mac/",
+        "How to open a SQLite .db file on a Mac | TableHatch",
+        "Open a .db, .sqlite or .sqlite3 file on your Mac with the sqlite3 command that is already installed, or in a free app where you can also edit it.",
+        "How to open a SQLite file on a Mac",
+        "Your Mac can already read .db, .sqlite and .sqlite3 files in Terminal. To browse and edit one like a spreadsheet, use an app.",
+        [
+            Bit { title: "In Terminal", body: [
+                .P("macOS comes with `sqlite3`. List the tables in a file:"),
+                .Cmd("sqlite3 shop.db .tables"),
+                .P("Then look at the first rows of one:"),
+                .Cmd("sqlite3 shop.db \"SELECT * FROM orders LIMIT 10;\""),
+                .P("Check the name you type. If the file doesn't exist, `sqlite3` starts with a new, empty database instead of telling you."),
+            ] },
+            Bit { title: "In an app", body: [
+                .Steps([
+                    "[Install TableHatch](/#install). It's free.",
+                    "Press ⌘O and pick the file.",
+                    "Click a table on the left to see its rows. Click a cell to change it.",
+                    "Press ⌘S to commit your changes. Until then, the file stays as it was.",
+                ]),
+                .Pic("editing", "A SQLite orders table open in TableHatch, with an edited cell and a row marked for deletion"),
+                .P("To only look, turn on Read-only in the connection's settings. [DB Browser for SQLite](https://sqlitebrowser.org) is another free app. It's older, made for SQLite alone, and also runs on Intel Macs, Windows and Linux."),
+            ] },
+            Bit { title: "Find the file", body: [
+                .P("Frameworks usually keep it inside the project:"),
+                .List([
+                    "Django: `db.sqlite3`",
+                    "Laravel: `database/database.sqlite`",
+                    "Rails: `storage/development.sqlite3`, or `db/development.sqlite3` in older projects",
+                ]),
+                .P("For an app in the iOS Simulator, this prints the folder that holds its data. Put your app's bundle ID in place of `com.example.app`:"),
+                .Cmd("xcrun simctl get_app_container booted com.example.app data"),
+                .P("In TableHatch you can also press ⇧⌘O and choose a project's folder. It looks three folders deep for SQLite files and database settings."),
+            ] },
+            Bit { title: "If it won't open", body: [
+                .List([
+                    "\"File is not a database\": the file is something else, or it's encrypted. The first text in an ordinary SQLite 3 file is `SQLite format 3`. Check with `head -c 15 shop.db`. TableHatch can't open encrypted files.",
+                    "\"Database is locked\": another program is in the middle of a change. Wait for it, or close it.",
+                    "The newest rows are missing from a copy: SQLite may keep them in a second file that ends in `-wal`. Close the app that uses the database before you copy it, or copy both files.",
+                ]),
+            ] },
+        ])
+}
+
+pub fn docker_guide(css: str) -> web.Document {
+    article(css, "/guides/mysql-docker-mac/",
+        "Connect to MySQL in Docker from a Mac | TableHatch",
+        "Connect a Mac database app to MySQL in a Docker container: a working Compose file, why to use 127.0.0.1 and not localhost, and fixes for common errors.",
+        "Connect to MySQL in Docker from a Mac",
+        "Open the container's port to your Mac, then connect to 127.0.0.1 instead of localhost. That solves most of it.",
+        [
+            Bit { title: "Open the port", body: [
+                .P("In `compose.yaml`, the `ports` line is what lets your Mac in. Without it, only other containers can connect."),
+                .Code("services:\n  db:\n    image: mysql:8.4\n    environment:\n      MYSQL_ROOT_PASSWORD: secret\n      MYSQL_DATABASE: shop\n    ports:\n      - \"127.0.0.1:3306:3306\"\n    volumes:\n      - db-data:/var/lib/mysql\n\nvolumes:\n  db-data:"),
+                .P("The first number is the port on your Mac, the second the one in the container. With `127.0.0.1` in front, other computers on your network can't connect."),
+                .Cmd("docker compose up -d"),
+            ] },
+            Bit { title: "Connect", body: [
+                .P("Type these into any database app:"),
+                .List(["Host: `127.0.0.1`", "Port: `3306`", "User: `root`", "Password: `secret`", "Database: `shop`"]),
+                .P("In TableHatch, press ⌘N, choose MySQL, fill them in and press Connect. Leave Require TLS off, because the container makes its own certificate."),
+                .P("Or press ⇧⌘O and choose the project's folder. TableHatch reads the Compose file, finds the port, and shows you the connection before it saves anything."),
+                .Pic("project", "Three databases found in a project's settings by TableHatch, one of them marked production"),
+            ] },
+            Bit { title: "If it doesn't connect", body: [
+                .List([
+                    "\"Can't connect through socket '/tmp/mysql.sock'\": the client took `localhost` to mean a file on your Mac, not the network. Use `127.0.0.1`.",
+                    "\"Connection refused\": the port isn't open, or MySQL is still starting. Look at the port with `docker compose ps` and at the start with `docker compose logs db`.",
+                    "\"Port is already allocated\" or \"address already in use\": something else on your Mac uses 3306, often a MySQL from Homebrew. Change the first number, for example to `127.0.0.1:3307:3306`, and connect to 3307.",
+                    "\"Access denied\": the password in the Compose file only counts the first time, when the volume is still empty. Use the password from then. `docker compose down -v` starts over, but it deletes every row in that database.",
+                    "An error about `caching_sha2_password`: the app is too old for MySQL 8. TableHatch supports it, also without TLS.",
+                ]),
+            ] },
+            Bit { title: "MariaDB and PostgreSQL", body: [
+                .P("For MariaDB, change the image to `mariadb:11.7` and keep the rest. Choose MySQL in TableHatch."),
+                .P("For PostgreSQL, the port is 5432 and the user is `postgres`:"),
+                .Code("services:\n  db:\n    image: postgres:17\n    environment:\n      POSTGRES_PASSWORD: secret\n      POSTGRES_DB: shop\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    volumes:\n      - db-data:/var/lib/postgresql/data\n\nvolumes:\n  db-data:"),
+            ] },
+        ])
+}
+
+pub fn preview_guide(css: str) -> web.Document {
+    article(css, "/guides/preview-sql-update/",
+        "Preview a SQL UPDATE before you commit it | TableHatch",
+        "Three ways to see which rows an UPDATE or DELETE will change before it is final, in MySQL, PostgreSQL and SQLite: SELECT first, a transaction, or a rehearsal.",
+        "See what an UPDATE changes before you commit",
+        "A wrong WHERE is easy to write and hard to undo. Here are three ways to look first.",
+        [
+            Bit { title: "Select the rows first", body: [
+                .P("Run a `SELECT` with the same `WHERE`:"),
+                .Code("SELECT * FROM orders WHERE customer_id = 3;"),
+                .P("It's quick and changes nothing. But you see the rows as they are now, not as they will be, and someone can change them before your `UPDATE` runs."),
+            ] },
+            Bit { title: "Use a transaction", body: [
+                .P("Make the change, look at it, and only then decide:"),
+                .Code("START TRANSACTION;\nUPDATE orders SET status = 'refunded' WHERE customer_id = 3;\nSELECT * FROM orders WHERE customer_id = 3;\n\n-- Undo it, or write COMMIT to keep it\nROLLBACK;"),
+                .P("This works in MySQL, MariaDB and PostgreSQL. In SQLite, write `BEGIN` instead of `START TRANSACTION`. PostgreSQL and SQLite 3.35 or later can also show the changed rows straight away: add `RETURNING *` to the end of the `UPDATE`."),
+                .P("Know these before you try it on a busy database:"),
+                .List([
+                    "The rows stay locked until you commit or roll back, so others who want to change them have to wait.",
+                    "MySQL's row count leaves out rows that already had the new value. It can be lower than the number of rows your `WHERE` matches.",
+                    "In MySQL, tables such as MyISAM can't roll back. `ALTER TABLE`, `DROP TABLE` and `TRUNCATE` commit at once, whatever the table.",
+                ]),
+            ] },
+            Bit { title: "Rehearse it in TableHatch", body: [
+                .P("TableHatch does the transaction for you. Put the cursor in an `UPDATE` or `DELETE` and press ⌥⌘↩. It runs the statement, shows the old and new value of each changed cell, and waits for you to press Commit or Discard."),
+                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit"),
+                .P("The same locks apply, so TableHatch rolls back by itself after 10 minutes. It lists up to 1,000 rows of one table. For joins, or an `UPDATE` with `LIMIT`, it only counts them."),
+                .P("[Get TableHatch](/#install). It's free and open source."),
+            ] },
+        ])
+}
+
+pub fn claude_guide(css: str) -> web.Document {
+    article(css, "/guides/claude-code-database/",
+        "Connect Claude Code to MySQL, PostgreSQL or SQLite | TableHatch",
+        "Give Claude Code read access to a MySQL, PostgreSQL or SQLite database on your Mac: a database user that can only read, one command to add an MCP server, and what it can see.",
+        "Connect Claude Code to your database",
+        "Claude Code talks to databases through an MCP server. Set up a user that can only read, add the server with one command, and ask away.",
+        [
+            Bit { title: "Make a user that can only read", body: [
+                .P("Any MCP server can have a bug. A database user without write access is the protection that doesn't depend on one. For PostgreSQL, run this in the database you want to share:"),
+                .Code("CREATE ROLE ai_reader LOGIN PASSWORD 'choose-one';\nGRANT USAGE ON SCHEMA public TO ai_reader;\nGRANT SELECT ON ALL TABLES IN SCHEMA public TO ai_reader;\nALTER DEFAULT PRIVILEGES IN SCHEMA public\n  GRANT SELECT ON TABLES TO ai_reader;"),
+                .P("The last statement covers tables that you, with the user you run it as, add later. For MySQL:"),
+                .Code("CREATE USER 'ai_reader'@'%' IDENTIFIED BY 'choose-one';\nGRANT SELECT, SHOW VIEW ON shop.* TO 'ai_reader'@'%';"),
+                .P("SQLite has no users. TableHatch opens the file read-only for AI clients instead."),
+            ] },
+            Bit { title: "Add the MCP server", body: [
+                .Steps([
+                    "[Install TableHatch](/#install) and open it once.",
+                    "Press ⌘N and save a connection with the new user.",
+                    "Set AI access to No access on every connection Claude shouldn't see. New ones start at Read.",
+                    "Run this in Terminal, and restart any Claude Code session that is already open:",
+                ]),
+                .Cmd(MCP_ADD),
+                .P("Check that it connects:"),
+                .Cmd("claude mcp get tablehatch"),
+                .P("If macOS asks about the Keychain, choose Always Allow. That's where TableHatch keeps the password, and Claude never gets it."),
+            ] },
+            Bit { title: "Ask something", body: [
+                .List([
+                    "\"What tables are in my shop database, and how are they related?\"",
+                    "\"Which ten customers spent the most last month?\"",
+                    "\"Why does this query in `orders.py` return no rows?\"",
+                ]),
+                .P("Claude gets 100 rows at a time unless it asks for more, and 1,000 at most. A query stops after 30 seconds. What a query returns goes to Anthropic, so think twice about databases with personal data."),
+            ] },
+            Bit { title: "Let it suggest a change", body: [
+                .P("Set a connection to Propose, and Claude can hand you an `UPDATE` or `DELETE` with a reason. Nothing runs until you open it in TableHatch, [rehearse it](/guides/preview-sql-update/) and commit. The connection's own user has to be allowed to write, so use a different one from `ai_reader`."),
+                .Pic("proposal", "A change proposed by an AI client, rehearsed in TableHatch, with the client's reason above the SQL and the changed cells below"),
+            ] },
+            Bit { title: "Other ways", body: [
+                .P("[DBHub](https://github.com/bytebase/dbhub) is an MCP server without an app, and it also works on Windows and Linux. TablePlus and Sequel Ace have MCP servers of their own, so if you already use one of them, try that first."),
+                .P("[How AI works in TableHatch](/ai/) lists the tools Claude gets and the limits of read-only."),
+            ] },
+        ])
+}
+
+pub fn tableplus_page(css: str) -> web.Document {
+    article(css, "/tableplus-alternative/",
+        "A free, open source TablePlus alternative for Mac | TableHatch",
+        "TableHatch is a free, open source TablePlus alternative for SQLite, MySQL, MariaDB and PostgreSQL on Apple silicon Macs. See what it does, and what it doesn't.",
+        "A free TablePlus alternative for Mac",
+        "TableHatch is native, free and open source. It does far less than TablePlus, and shows you what an UPDATE changes before you keep it.",
+        [
+            Bit { title: "Side by side", body: [
+                .Versus("TablePlus", [
+                    Fact { what: "Price", ours: "Free", theirs: "$99 for one computer, with a year of updates. The free version opens two tabs and two windows." },
+                    Fact { what: "Open source", ours: "Yes, MIT", theirs: "No" },
+                    Fact { what: "Runs on", ours: "macOS 15 or later, Apple silicon only", theirs: "macOS 12 or later, Windows, Linux and iOS" },
+                    Fact { what: "Databases", ours: "SQLite, MySQL, MariaDB, PostgreSQL", theirs: "Those and about 20 more, such as SQL Server, Redis and MongoDB" },
+                    Fact { what: "Edits wait until you commit", ours: "Yes", theirs: "Yes" },
+                    Fact { what: "Before your own UPDATE runs", ours: "Rehearse shows each row before and after", theirs: "Safe Mode can warn you or ask for a password" },
+                    Fact { what: "MCP server for AI", ours: "Yes. AI reads, and can propose a change", theirs: "Yes. Read-only, or read and write" },
+                    Fact { what: "Backups and diagrams", ours: "No", theirs: "Yes" },
+                ]),
+                .P("TablePlus's details are from [its website](https://tableplus.com/pricing) and [its docs](https://tableplus.com/docs), checked on $CHECKED."),
+            ] },
+            Bit { title: "Why pick TableHatch", body: [
+                .P("You use SQLite, MySQL, MariaDB or PostgreSQL, and want something small that costs nothing. There is no paid version, and no limit on tabs."),
+                .P("You change data by hand and want to be sure. Rehearse runs your `UPDATE` or `DELETE` in a transaction, shows the old and new value of each cell, and waits."),
+                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit"),
+                .P("You want a few real rows on your own Mac. TableHatch copies a row together with the rows it depends on, and can swap names and emails for made-up ones."),
+            ] },
+            Bit { title: "Why stay with TablePlus", body: [
+                .List([
+                    "You need another database, an Intel Mac, Windows, Linux or an iPhone.",
+                    "You want something proven. TablePlus has been around for years, and TableHatch is new. Keep backups.",
+                    "You don't want a security warning. Apple hasn't notarized TableHatch, so macOS blocks it the first time you open it.",
+                    "You use backups, diagrams, or synced connections for a team. TableHatch has none of them.",
+                    "You connect over IPv6, or need TLS to a MySQL server that made its own certificate. TableHatch can't do either.",
+                ]),
+            ] },
+            Bit { title: "Other free options", body: [
+                .P("[TablePro](https://github.com/TableProApp/TablePro) is open source and native too, with more databases. [DBeaver](https://dbeaver.io) and [Beekeeper Studio](https://www.beekeeperstudio.io) have free editions for Mac, Windows and Linux. For MySQL alone, there is [Sequel Ace](/sequel-ace-alternative/)."),
+            ] },
+        ])
+}
+
+pub fn sequel_ace_page(css: str) -> web.Document {
+    article(css, "/sequel-ace-alternative/",
+        "A Sequel Ace alternative with PostgreSQL and SQLite | TableHatch",
+        "Like Sequel Ace but also need PostgreSQL or SQLite? TableHatch is a free, open source Mac client for MySQL, MariaDB, PostgreSQL and SQLite. An honest comparison.",
+        "A Sequel Ace alternative that also speaks Postgres",
+        "Sequel Ace is a good, free app for MySQL and MariaDB. TableHatch is free too, and adds PostgreSQL and SQLite.",
+        [
+            Bit { title: "Side by side", body: [
+                .Versus("Sequel Ace", [
+                    Fact { what: "Price", ours: "Free", theirs: "Free" },
+                    Fact { what: "Open source", ours: "Yes, MIT", theirs: "Yes, MIT" },
+                    Fact { what: "Databases", ours: "MySQL, MariaDB, PostgreSQL, SQLite", theirs: "MySQL, MariaDB" },
+                    Fact { what: "MySQL versions", ours: "Tested with MySQL 8.4 and MariaDB 11.7", theirs: "MySQL 5.7 or later, MariaDB 10.0 or later" },
+                    Fact { what: "Runs on", ours: "macOS 15 or later, Apple silicon only", theirs: "macOS 13.5 or later, Intel and Apple silicon" },
+                    Fact { what: "Install from", ours: "Homebrew or GitHub", theirs: "Mac App Store, Homebrew or GitHub" },
+                    Fact { what: "SSH settings", ours: "Uses the Mac's `ssh` and `~/.ssh/config` as they are", theirs: "You pick a config file in its settings, because it runs in Apple's sandbox" },
+                    Fact { what: "MCP server for AI", ours: "Yes. AI reads, and can propose a change", theirs: "Yes. Off at first, and read-only unless you change that" },
+                ]),
+                .P("Sequel Ace's details are from [its website](https://sequel-ace.com) and [its repo](https://github.com/Sequel-Ace/Sequel-Ace), checked on $CHECKED."),
+            ] },
+            Bit { title: "Why pick TableHatch", body: [
+                .P("Your work isn't only MySQL. Keep a MySQL server, a Postgres server and a SQLite file open side by side, up to eight at once, each with its own tabs and color."),
+                .Pic("query", "A query in TableHatch's SQL editor, with its results below"),
+                .P("You want to see a change before it counts. Edits wait in color until you commit them, and you can [rehearse an UPDATE](/guides/preview-sql-update/) to see each row before and after."),
+            ] },
+            Bit { title: "Why stay with Sequel Ace", body: [
+                .List([
+                    "You only use MySQL or MariaDB, and it does what you need. It comes from Sequel Pro and has many years behind it.",
+                    "You have an Intel Mac, or macOS 13 or 14.",
+                    "Your server is older than MySQL 8. TableHatch hasn't been tested with those.",
+                    "You want an app from the App Store. Apple hasn't notarized TableHatch, so macOS blocks it the first time you open it.",
+                    "You create tables without writing SQL. TableHatch can change columns and indexes, but new tables need a `CREATE TABLE`.",
+                ]),
+            ] },
+            Bit { title: "Move over", body: [
+                .P("TableHatch can't import Sequel Ace's saved connections. Press ⌘N and type the server's details again, or press ⇧⌘O and let TableHatch find them in your project. To bring a whole database, make a dump with `mysqldump` and run it with \"Run an SQL file…\"."),
+            ] },
+        ])
+}

@@ -50,6 +50,7 @@ pub fn nav(mut v: web.View<web.NoMsg>) {
             v.class("nav__links")
             v.a(url("/#features")) { v => v.text("Features") }
             v.a(url("/ai/")) { v => v.text("AI") }
+            v.a(url("/guides/")) { v => v.text("Guides") }
             v.a(REPO) { v => v.text("GitHub") }
             v.a(url("/#install")) { v => v.class("nav__get"); v.text("Install") }
         }
@@ -128,6 +129,9 @@ pub fn footer(mut v: web.View<web.NoMsg>) {
                 v.a(url("/mysql/")) { v => v.text("MySQL and MariaDB") }
                 v.a(url("/postgresql/")) { v => v.text("PostgreSQL") }
                 v.a(url("/ai/")) { v => v.text("AI and MCP") }
+                v.a(url("/guides/")) { v => v.text("Guides") }
+                v.a(url("/tableplus-alternative/")) { v => v.text("TablePlus alternative") }
+                v.a(url("/sequel-ace-alternative/")) { v => v.text("Sequel Ace alternative") }
                 v.a("$REPO/releases") { v => v.text("Releases") }
                 v.a("$REPO/issues") { v => v.text("Report a problem") }
             }

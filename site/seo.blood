@@ -67,6 +67,8 @@ pub fn llms_txt() -> str {
     out.push_str("Needs macOS 15 or later on Apple silicon. Not notarized by Apple: open it once, then choose Open Anyway in System Settings, Privacy & Security.\n\n")
     out.push_str("Install: `$BREW`\n\n## Pages\n\n")
     out.push_str("- [Overview](${full("/")})\n- [AI and MCP](${full("/ai/")})\n- [SQLite](${full("/sqlite/")})\n- [MySQL and MariaDB](${full("/mysql/")})\n- [PostgreSQL](${full("/postgresql/")})\n- [Source code]($REPO)\n")
+    let gp = guide_pages()
+    for g in gp { out.push_str("- [${g.name}](${full(g.path)}): ${g.about}\n") }
     let gs = groups()
     for g in gs {
         out.push_str("\n## ${g.name}\n\n")

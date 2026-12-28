@@ -4,7 +4,7 @@ namespace site
 priv struct Part { title: str, body: Vec<str> }
 
 /// A page with a title in the lid and text in the shell.
-priv fn top(title: str, lead: str, mut v: web.View<web.NoMsg>) {
+pub fn top(title: str, lead: str, mut v: web.View<web.NoMsg>) {
     v.header { v =>
         v.class("lid lid--page")
         nav(mut v)
@@ -28,13 +28,18 @@ priv fn parts(items: Vec<Part>, mut v: web.View<web.NoMsg>) {
     }
 }
 
-priv fn db_page(css: str, path: str, name: str, title: str, h1: str, desc: str, lead: str, pic: str, alt: str, items: Vec<Part>) -> web.Document {
+priv fn db_page(css: str, path: str, name: str, title: str, h1: str, desc: str, lead: str, pic: str, alt: str, more: Page, items: Vec<Part>) -> web.Document {
     let v = web.View.new<web.NoMsg>()
     top(h1, lead, mut v)
     v.main_el { v =>
         v.class("shell shell--page")
         v.div { v => v.class("wrap"); shot(pic, alt, true, false, mut v); parts(items, mut v)
-            v.p { v => v.class("more"); v.a(url("/#features")) { v => v.text("See every feature") } }
+            v.p { v =>
+                v.class("more")
+                v.a(url(more.path)) { v => v.text(more.name) }
+                v.br()
+                v.a(url("/#features")) { v => v.text("See every feature") }
+            }
         }
     }
     install(mut v)
@@ -51,7 +56,7 @@ pub fn sqlite_page(css: str) -> web.Document {
         "A SQLite client for your Mac",
         "Open a SQLite file on your Mac, edit rows, write SQL and rehearse changes before you commit. Free, native and open source.",
         "Press ⌘O, pick a file, and look inside. Nothing you edit reaches it until you commit.",
-        "editing", "A SQLite orders table open in TableHatch, with an edited cell and a row marked for deletion",
+        "editing", "A SQLite orders table open in TableHatch, with an edited cell and a row marked for deletion", guide_pages()[0].clone(),
         [
             Part { title: "Find the file for you", body: ["Don't know where your app keeps its database? Press ⇧⌘O and choose the project's folder. TableHatch looks three folders deep for SQLite files and database settings."] },
             Part { title: "Edit without fear", body: ["Edits, new rows and deletions wait in color until you commit, then go in as one transaction.", "Rehearse an `UPDATE` or `DELETE` to see each row before and after. While a rehearsal waits for your answer, you can't read or change anything else on that SQLite connection."] },
@@ -66,7 +71,7 @@ pub fn mysql_page(css: str) -> web.Document {
         "A MySQL and MariaDB client for your Mac",
         "Connect to MySQL or MariaDB from your Mac over TLS or an SSH tunnel, edit tables, and rehearse an UPDATE before you commit it. Free and open source.",
         "Connect, query and edit, and see which rows an UPDATE changes before anyone else does. Tested against MySQL 8.4 and MariaDB 11.7.",
-        "rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit",
+        "rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit", guide_pages()[1].clone(),
         [
             Part { title: "Connect", body: ["Press ⌘N and type the server's details, or press ⇧⌘O to find them in a project's `.env`, Docker Compose, Rails or WordPress settings.", "An SSH tunnel uses the Mac's own `ssh`, so your keys and `~/.ssh/config` work. Require TLS needs TLS 1.3 and a certificate signed by a CA. For a server that made its own certificate, use a tunnel."] },
             Part { title: "Rehearse a change", body: ["TableHatch runs your `UPDATE` or `DELETE` in a transaction, shows the old and new value of each cell, and waits. Commit keeps it and Discard undoes it. The rows stay locked for others until you answer, for at most 10 minutes.", "Tables without transactions, such as MyISAM, can't be rehearsed."] },
@@ -80,7 +85,7 @@ pub fn postgresql_page(css: str) -> web.Document {
         "A PostgreSQL client for your Mac",
         "A native Mac client for PostgreSQL. Browse and edit tables, write SQL with autocomplete, and rehearse changes before you commit. Free and open source.",
         "A small, native window onto Postgres, with no Electron in between. Tested against PostgreSQL 14, 17 and 18.",
-        "query", "A query in TableHatch's SQL editor, with its results below",
+        "query", "A query in TableHatch's SQL editor, with its results below", guide_pages()[2].clone(),
         [
             Part { title: "Connect", body: ["Press ⌘N and type the server's details, or press ⇧⌘O to find them in a project's `.env`, Docker Compose or Rails settings.", "Require TLS checks the server's certificate against the ones your Mac trusts, or a CA file you choose. An SSH tunnel reaches a server through another one, with your own keys and `~/.ssh/config`."] },
             Part { title: "Write and edit", body: ["Autocomplete knows your tables, columns and aliases. When a result comes from one table and includes its primary key, you can edit it in place.", "⌘-click a foreign key to open the row it points at."] },
@@ -116,6 +121,7 @@ pub fn ai_page(css: str) -> web.Document {
                             v.a("$REPO/blob/main/docs/mcp.md") { v => v.text("The full guide") }
                             v.text(" has steps for Claude Desktop and Cursor, which nobody has tried yet.")
                         }
+                        v.p { v => v.a(url("/guides/claude-code-database/")) { v => v.text("Step by step, with a user that can only read") } }
                     }
                 }
                 v.section { v =>
