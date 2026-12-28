@@ -26,10 +26,7 @@ scripts/deploy.sh
 
 This builds the site and uploads it to Cloudflare Pages with [Wrangler](https://developers.cloudflare.com/workers/wrangler/), which has to be signed in (`wrangler login`). Cloudflare's newer tool, `cf`, can't deploy to Pages. **A push to `main` does not publish the site.**
 
-Two old addresses forward to the new one:
-
-- `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`: small pages in `dist-github/`, which GitHub Actions publishes on every push to `main`. Keep this repo's name, because those addresses depend on it. Don't turn on Pages for the app's repo, `tablehatch`: it would take over the first path.
-- `tablehatch.hannanhamza.workers.dev`: a Cloudflare Worker made of `cloudflare.config.ts` and `forward/_redirects`. It only needs publishing again if the address changes: `cf deploy forward`.
+The old addresses, `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`, forward to the new one through small pages in `dist-github/`, which GitHub Actions publishes on every push to `main`. Keep this repo's name, because those addresses depend on it. Don't turn on Pages for the app's repo, `tablehatch`: it would take over the first path.
 
 ## Where things are
 
