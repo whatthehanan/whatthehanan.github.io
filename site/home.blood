@@ -119,6 +119,8 @@ pub fn home_page(css: str) -> web.Document {
     install(mut v)
     footer(mut v)
     let h = page_head(css, "TableHatch: a native database client for Mac", "Free, open source Mac database client for SQLite, MySQL, MariaDB and PostgreSQL. Rehearse an UPDATE, see every row it changes, then commit.", "/")
+    // Proves to Google Search Console who owns the site. Keep it.
+    h.meta("google-site-verification", "u8zON4yNDQJKTsCp99gx0MAbOCPFiQHtcbbwZc-GDu8")
     h.add_json_ld(app_json_ld())
     h.add_json_ld(faq_json_ld(faqs()))
     web.Document.from_view(move h, v)

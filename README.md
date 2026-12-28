@@ -39,6 +39,7 @@ The old addresses, `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`,
 | `site/styles.css` | All styles |
 | `public/` | Files copied as they are: icons, screenshots, `og.png` |
 | `public/cd7d…f9.txt` | Key for [IndexNow](https://www.indexnow.org), which tells Bing and others about changed pages. Keep it |
+| `public/google8a0f…2319.html` | Proves the site's owner to Google Search Console, like the `google-site-verification` tag in `site/home.blood`. `public/_redirects` stops Cloudflare from redirecting it. Keep all three |
 | `og/og.html` | Source of `og.png`. Open it at 1200 × 630 and take a screenshot |
 | `vendor/blood-web/` | A copy of the framework, see [VENDORED.md](vendor/blood-web/VENDORED.md) |
 
