@@ -237,7 +237,7 @@ pub fn preview_guide(css: str) -> web.Document {
             ] },
             Bit { title: "Rehearse it in TableHatch", body: [
                 .P("TableHatch does the transaction for you. Put the cursor in an `UPDATE` or `DELETE` and press ⌥⌘↩. It runs the statement, shows the old and new value of each changed cell, and waits for you to press Commit or Discard."),
-                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit"),
+                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell"),
                 .P("The same locks apply, so TableHatch rolls back by itself after 10 minutes. It lists up to 1,000 rows of one table. For joins, or an `UPDATE` with `LIMIT`, it only counts them."),
                 .P("[Get TableHatch](/#install). It's free and open source."),
             ] },
@@ -312,7 +312,7 @@ pub fn tableplus_page(css: str) -> web.Document {
             Bit { title: "Why pick TableHatch", body: [
                 .P("You use SQLite, MySQL, MariaDB or PostgreSQL, and want something small that costs nothing. There is no paid version, and no limit on tabs."),
                 .P("You change data by hand and want to be sure. Rehearse runs your `UPDATE` or `DELETE` in a transaction, shows the old and new value of each cell, and waits."),
-                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit"),
+                .Pic("rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell"),
                 .P("You want a few real rows on your own Mac. TableHatch copies a row together with the rows it depends on, and can swap names and emails for made-up ones."),
             ] },
             Bit { title: "Why stay with TablePlus", body: [

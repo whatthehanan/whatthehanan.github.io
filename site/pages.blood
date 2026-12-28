@@ -71,7 +71,7 @@ pub fn mysql_page(css: str) -> web.Document {
         "A MySQL and MariaDB client for your Mac",
         "Connect to MySQL or MariaDB from your Mac over TLS or an SSH tunnel, edit tables, and rehearse an UPDATE before you commit it. Free and open source.",
         "Connect, query and edit, and see which rows an UPDATE changes before anyone else does. Tested against MySQL 8.4 and MariaDB 11.7.",
-        "rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell and buttons to discard or commit", guide_pages()[1].clone(),
+        "rehearse", "An UPDATE being rehearsed in TableHatch, with the old and new value of each changed cell", guide_pages()[1].clone(),
         [
             Part { title: "Connect", body: ["Press ⌘N and type the server's details, or press ⇧⌘O to find them in a project's `.env`, Docker Compose, Rails or WordPress settings.", "An SSH tunnel uses the Mac's own `ssh`, so your keys and `~/.ssh/config` work. Require TLS needs TLS 1.3 and a certificate signed by a CA. For a server that made its own certificate, use a tunnel."] },
             Part { title: "Rehearse a change", body: ["TableHatch runs your `UPDATE` or `DELETE` in a transaction, shows the old and new value of each cell, and waits. Commit keeps it and Discard undoes it. The rows stay locked for others until you answer, for at most 10 minutes.", "Tables without transactions, such as MyISAM, can't be rehearsed."] },

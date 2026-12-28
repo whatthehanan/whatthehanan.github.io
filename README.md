@@ -35,6 +35,7 @@ The old addresses, `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`,
 | `site/features.blood` | The feature list, limits and questions. The home page and `llms.txt` both use it |
 | `site/home.blood`, `site/demo.blood` | The home page and its rehearsal demo |
 | `site/pages.blood` | AI, SQLite, MySQL, PostgreSQL and 404 pages |
+| `public/img/*-phone.webp` | Parts of the same screenshots, for screens up to 600px. When you replace a screenshot, crop it again and update `phone_size` in `site/parts.blood` |
 | `site/guides.blood` | Guides and comparisons. `guide_pages` lists them; new ones also need a line in `site/main.blood`. Check the facts about other apps now and then, and change `CHECKED` |
 | `site/seo.blood` | Titles, sharing tags and structured data |
 | `site/styles.css` | All styles |

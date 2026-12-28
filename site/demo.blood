@@ -53,7 +53,9 @@ pub fn demo(mut v: web.View<web.NoMsg>) {
                     v.pre { v =>
                         v.code { v =>
                             tok("k", "UPDATE", mut v); v.text(" orders\n")
-                            tok("k", "SET", mut v); v.text(" status = "); tok("s", "'refunded'", mut v); v.text(", total = "); tok("n", "0", mut v); v.text("\n")
+                            tok("k", "SET", mut v); v.text(" status = "); tok("s", "'refunded'", mut v); v.text(",")
+                            v.span { v => v.class("fold"); v.text(" total = "); tok("n", "0", mut v) }
+                            v.text("\n")
                             tok("k", "WHERE", mut v); v.text(" customer_id = "); tok("n", "3", mut v); v.text(";")
                         }
                     }

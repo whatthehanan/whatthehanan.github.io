@@ -60,7 +60,14 @@ pub fn nav(mut v: web.View<web.NoMsg>) {
 pub fn command(cmd: str, mut v: web.View<web.NoMsg>) {
     v.div { v =>
         v.class("cmd")
-        v.code { v => v.text(cmd) }
+        // Lets a long path break after a slash, not in the middle of a word.
+        v.code { v =>
+            let bits = cmd.split("/")
+            for i in 0..bits.len() {
+                if i > 0 { v.text("/"); v.wbr() }
+                v.text(bits[i])
+            }
+        }
         v.button { v =>
             v.type_attr("button")
             v.aria_label("Copy command")
@@ -70,16 +77,38 @@ pub fn command(cmd: str, mut v: web.View<web.NoMsg>) {
     }
 }
 
+/// The size of each `-phone.webp`, a part of the same screenshot that stays readable on a phone.
+priv fn phone_size(name: str) -> (str, str) {
+    if name == "editing" { ("874", "684") }
+    else if name == "query" { ("1142", "800") }
+    else if name == "rehearse" { ("786", "578") }
+    else if name == "proposal" { ("958", "816") }
+    else if name == "copy" { ("1240", "1028") }
+    else if name == "ask" { ("1060", "640") }
+    else if name == "project" { ("1240", "728") }
+    else { ("1040", "580") }
+}
+
 /// `half` marks an image that fills only part of the page width on large screens.
 pub fn shot(name: str, alt: str, eager: bool, half: bool, mut v: web.View<web.NoMsg>) {
-    v.img(url("/img/$name-1240.webp"), alt) { v =>
-        v.class("shot")
-        v.attr("srcset", "${url("/img/$name-1240.webp")} 1240w, ${url("/img/$name-2480.webp")} 2480w")
-        v.attr("sizes", if half { "(min-width: 1180px) 700px, (min-width: 820px) 60vw, 94vw" } else { "(min-width: 1180px) 1120px, 94vw" })
-        v.width_attr("1240")
-        v.height_attr("780")
-        if !eager { v.attr("loading", "lazy") }
-        v.attr("decoding", "async")
+    let (pw, ph) = phone_size(name)
+    v.picture { v =>
+        v.class("pic")
+        v.source { v =>
+            v.attr("media", "(max-width: 600px)")
+            v.attr("srcset", url("/img/$name-phone.webp"))
+            v.attr("width", pw)
+            v.attr("height", ph)
+        }
+        v.img(url("/img/$name-1240.webp"), alt) { v =>
+            v.class("shot")
+            v.attr("srcset", "${url("/img/$name-1240.webp")} 1240w, ${url("/img/$name-2480.webp")} 2480w")
+            v.attr("sizes", if half { "(min-width: 1180px) 700px, (min-width: 820px) 60vw, 94vw" } else { "(min-width: 1180px) 1120px, 94vw" })
+            v.width_attr("1240")
+            v.height_attr("780")
+            if !eager { v.attr("loading", "lazy") }
+            v.attr("decoding", "async")
+        }
     }
 }
 
