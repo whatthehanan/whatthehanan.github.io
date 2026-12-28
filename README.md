@@ -36,6 +36,8 @@ GitHub Pages takes a site's path from the repo's name. This repo is called `what
 | `og/og.html` | Source of `og.png`. Open it at 1200 × 630 and take a screenshot |
 | `vendor/blood-web/` | A copy of the framework, see [VENDORED.md](vendor/blood-web/VENDORED.md) |
 
+The download button uses `releases/latest/download/TableHatch-macos-arm64.zip`, so each TableHatch release needs its zip attached a second time under that name.
+
 When TableHatch changes, update `site/features.blood`. Screenshots are WebP files at 1240 and 2480 pixels wide.
 
 To move to another address, change `ORIGIN` and `BASE` in `site/main.blood`.

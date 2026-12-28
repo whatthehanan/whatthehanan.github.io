@@ -31,8 +31,8 @@ pub fn app_json_ld() -> str {
     let home = full("/")
     let shot = full("/img/editing-2480.webp")
     let icon = full("/icon-512.png")
-    r#"{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TableHatch","alternateName":"Vein","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database client","operatingSystem":"macOS 15 or later, Apple silicon","description":"A small, native database client for the Mac. Works with SQLite, MySQL, MariaDB and PostgreSQL.","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"https://github.com/whatthehanan/tablehatch/releases/latest","sameAs":"https://github.com/whatthehanan/tablehatch","url":"@HOME","screenshot":"@SHOT","image":"@ICON"}"#
-        .replace("@HOME", home).replace("@SHOT", shot).replace("@ICON", icon)
+    r#"{"@context":"https://schema.org","@type":"SoftwareApplication","name":"TableHatch","alternateName":"Vein","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database client","operatingSystem":"macOS 15 or later, Apple silicon","description":"A small, native database client for the Mac. Works with SQLite, MySQL, MariaDB and PostgreSQL.","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"downloadUrl":"@ZIP","sameAs":"https://github.com/whatthehanan/tablehatch","url":"@HOME","screenshot":"@SHOT","image":"@ICON"}"#
+        .replace("@HOME", home).replace("@SHOT", shot).replace("@ICON", icon).replace("@ZIP", DOWNLOAD)
 }
 
 pub fn crumb_json_ld(name: str, path: str) -> str {
