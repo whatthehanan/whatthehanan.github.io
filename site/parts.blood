@@ -2,8 +2,6 @@
 namespace site
 
 pub const REPO: str = "https://github.com/whatthehanan/tablehatch"
-/// Always the newest release. Each release must have a file with this exact name.
-pub const DOWNLOAD: str = "https://github.com/whatthehanan/tablehatch/releases/latest/download/TableHatch-macos-arm64.zip"
 pub const BREW: str = "brew install --cask whatthehanan/tap/tablehatch"
 pub const MCP_ADD: str = "claude mcp add --scope user tablehatch -- /Applications/TableHatch.app/Contents/MacOS/tablehatch mcp"
 
@@ -84,43 +82,6 @@ pub fn shot(name: str, alt: str, eager: bool, half: bool, mut v: web.View<web.No
     }
 }
 
-/// Starts the download and opens the dialog with the next steps. Needs `footer` on the page.
-pub fn download(cls: str, label: str, mut v: web.View<web.NoMsg>) {
-    v.a(DOWNLOAD) { v =>
-        if !cls.is_empty() { v.class(cls) }
-        v.client_dialog_open("next")
-        v.text(label)
-    }
-}
-
-priv fn next_steps(mut v: web.View<web.NoMsg>) {
-    v.dialog { v =>
-        v.id("next")
-        v.class("next")
-        v.attr("closedby", "any")
-        v.attr("aria-labelledby", "next-title")
-        egg("next__egg", mut v)
-        v.h2 { v => v.id("next-title"); v.text("Your egg is on its way") }
-        v.p { v => v.text("macOS blocks TableHatch the first time, because Apple hasn't notarized it. To open it:") }
-        v.ol { v =>
-            v.li { v => v.text("Unzip the download and move TableHatch to your Applications folder.") }
-            v.li { v => v.text("Open it once, and close the warning.") }
-            v.li { v => v.text("Go to System Settings, then Privacy & Security, and choose Open Anyway.") }
-        }
-        v.div { v =>
-            v.class("next__end")
-            v.button { v =>
-                v.type_attr("button")
-                v.class("btn btn--ink")
-                v.bool_attr("autofocus", true)
-                v.client_dialog_close("next")
-                v.text("Got it")
-            }
-            v.a("$REPO/releases/latest") { v => v.text("No download? Get it from GitHub") }
-        }
-    }
-}
-
 pub fn install(mut v: web.View<web.NoMsg>) {
     v.section { v =>
         v.class("install crack-top")
@@ -132,9 +93,9 @@ pub fn install(mut v: web.View<web.NoMsg>) {
                 v.p { v => v.text("Free and open source. You need macOS 15 or later on Apple silicon.") }
                 command(BREW, mut v)
                 v.p { v =>
-                    v.text("Or ")
-                    download("", "download the zip", mut v)
-                    v.text(" and move TableHatch to your Applications folder.")
+                    v.text("No Homebrew? ")
+                    v.a("$REPO/releases/latest") { v => v.text("Get the zip from GitHub") }
+                    v.text(".")
                 }
             }
             v.div { v =>
@@ -152,7 +113,6 @@ pub fn install(mut v: web.View<web.NoMsg>) {
 }
 
 pub fn footer(mut v: web.View<web.NoMsg>) {
-    next_steps(mut v)
     v.footer { v =>
         v.class("foot")
         v.div { v =>
