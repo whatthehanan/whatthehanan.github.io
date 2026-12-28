@@ -1,6 +1,6 @@
 #!/bin/sh
-# Builds the site and publishes it to Cloudflare. Needs `cf`, signed in with `cf auth login`.
+# Builds the site and publishes it to Cloudflare Pages. Needs `wrangler`, signed in with `wrangler login`.
 set -eu
 cd "$(dirname "$0")/.."
 scripts/build.sh
-cf deploy dist
+wrangler pages deploy dist --project-name tablehatch --branch main

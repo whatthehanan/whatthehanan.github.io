@@ -1,6 +1,6 @@
 # TableHatch website
 
-The site for [TableHatch](https://github.com/whatthehanan/tablehatch), a native database client for the Mac: https://tablehatch.hannanhamza.workers.dev/
+The site for [TableHatch](https://github.com/whatthehanan/tablehatch), a native database client for the Mac: https://tablehatch.pages.dev/
 
 It is written in [Blood](https://blood-lang.org) with [blood-web](https://github.com/anomalyco/blood-web), which turns it into plain HTML and CSS plus one small script for the buttons.
 
@@ -24,9 +24,12 @@ python3 -m http.server 4173 --directory dist
 scripts/deploy.sh
 ```
 
-This builds the site and uploads it to Cloudflare with [`cf`](https://developers.cloudflare.com/cf/), which has to be signed in (`cf auth login`). `cloudflare.config.ts` holds the name and the 404 setting. **A push to `main` does not publish the site.**
+This builds the site and uploads it to Cloudflare Pages with [Wrangler](https://developers.cloudflare.com/workers/wrangler/), which has to be signed in (`wrangler login`). Cloudflare's newer tool, `cf`, can't deploy to Pages. **A push to `main` does not publish the site.**
 
-What a push does publish, with GitHub Actions, is `dist-github/`: small pages that forward the old addresses, `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`, to the new one. Keep this repo's name, because those addresses depend on it. Don't turn on Pages for the app's repo, `tablehatch`: it would take over the first path.
+Two old addresses forward to the new one:
+
+- `whatthehanan.github.io/tablehatch/` and `/tablehatch-site/`: small pages in `dist-github/`, which GitHub Actions publishes on every push to `main`. Keep this repo's name, because those addresses depend on it. Don't turn on Pages for the app's repo, `tablehatch`: it would take over the first path.
+- `tablehatch.hannanhamza.workers.dev`: a Cloudflare Worker made of `cloudflare.config.ts` and `forward/_redirects`. It only needs publishing again if the address changes: `cf deploy forward`.
 
 ## Where things are
 

@@ -2,7 +2,7 @@
 /// To move to another address, change `ORIGIN`.
 namespace site
 
-pub const ORIGIN: str = "https://tablehatch.hannanhamza.workers.dev"
+pub const ORIGIN: str = "https://tablehatch.pages.dev"
 /// The folder the site is in on its host, such as "/docs". Empty at the root.
 pub const BASE: str = ""
 
