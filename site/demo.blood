@@ -52,11 +52,11 @@ pub fn demo(mut v: web.View<web.NoMsg>) {
                     v.class("win__sql")
                     v.pre { v =>
                         v.code { v =>
-                            tok("k", "UPDATE", mut v); v.text(" orders\n")
-                            tok("k", "SET", mut v); v.text(" status = "); tok("s", "'refunded'", mut v); v.text(",")
-                            v.span { v => v.class("fold"); v.text(" total = "); tok("n", "0", mut v) }
+                            tok("k", "UPDATE", mut v); v.text(" "); tok("t", "orders", mut v); v.text("\n")
+                            tok("k", "SET", mut v); v.text(" "); tok("c", "status", mut v); v.text(" = "); tok("s", "'refunded'", mut v); v.text(",")
+                            v.span { v => v.class("fold"); v.text(" "); tok("c", "total", mut v); v.text(" = "); tok("n", "0", mut v) }
                             v.text("\n")
-                            tok("k", "WHERE", mut v); v.text(" customer_id = "); tok("n", "3", mut v); v.text(";")
+                            tok("k", "WHERE", mut v); v.text(" "); tok("c", "customer_id", mut v); v.text(" = "); tok("n", "3", mut v); v.text(";")
                         }
                     }
                     egg("win__egg", mut v)

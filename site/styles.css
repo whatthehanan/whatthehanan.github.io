@@ -1,5 +1,5 @@
 /* The page is an egg: a blue lid, the dark inside with the app in it, and a pale lower shell.
-   Yellow only ever means "changed, not committed", as in the app. */
+   Outside SQL, yellow only ever means "changed, not committed", as in the app. */
 :root {
   --sky: #6c9bff;
   --sky-deep: #2f55b8;
@@ -68,7 +68,8 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .win__sql { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.9rem 2.5rem 0.9rem 1.25rem; }
 .win__sql pre { font: 1rem/1.75 var(--mono); }
 .win__sql code { font-size: inherit; }
-.k { color: #c39bff; } .s { color: #86d69b; } .n { color: #f0a35e; }
+/* The SQL colors of the app, from its src/theme.blood. */
+.k { color: #c79bff; } .s { color: #8fd6a4; } .n { color: #f2b27a; } .t { color: #ebdc8c; } .c { color: #86d9de; }
 .win__egg { width: 94px; flex: none; overflow: visible; }
 .bar { display: grid; border-block: 1px solid oklch(1 0 0 / 0.08); }
 .bar__state { grid-area: 1 / 1; display: flex; align-items: center; gap: 0.6rem; min-height: 56px; padding: 0.5rem 0.75rem 0.5rem 1.25rem; font-size: 0.9375rem; font-weight: 600; visibility: hidden; opacity: 0; }

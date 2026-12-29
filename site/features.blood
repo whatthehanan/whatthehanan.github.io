@@ -15,7 +15,7 @@ pub fn groups() -> Vec<Group> {
             Feature { name: "Right-click menus", what: "On rows, columns, tabs and tables, with what you can do there." },
         ] },
         Group { id: "sql", name: "Write SQL", rows: [
-            Feature { name: "Editor", what: "Highlighting, formatting, and autocomplete that knows your tables, columns and aliases." },
+            Feature { name: "Editor", what: "Colors for tables, columns, types and functions, one-click formatting, and autocomplete that knows your tables, columns and aliases." },
             Feature { name: "Run what you want", what: "One statement, a selection or everything. Each statement gets its own result." },
             Feature { name: "Editable results", what: "Change or delete rows right in a result, when they come from one table and include its primary key." },
             Feature { name: "Stop", what: "End a slow query with ⌘. without freezing the window." },
